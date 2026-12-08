@@ -918,3 +918,46 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
     height: 56px;
   }
 }
+
+
+/* Uploaded customer-facing photography: keep it natural, visible and responsive. */
+.hero-home::before {
+  background-position: center 48%;
+}
+.page-hero::before {
+  background-position: center 46%;
+}
+.hero-vehicle-photo img {
+  object-position: center 50%;
+  filter: none;
+}
+.contact-human-photo {
+  min-height: 265px;
+  margin: 24px 0 25px;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(7,27,47,.12);
+}
+.contact-human-photo img {
+  min-height: 265px;
+  object-position: center 42%;
+  filter: none;
+}
+.contact-human-photo .photo-badge {
+  left: 13px;
+  right: 13px;
+  bottom: 13px;
+  padding: 14px 15px;
+}
+.contact-human-photo .photo-badge strong {
+  font-size: 14px;
+}
+.contact-human-photo .photo-badge span {
+  font-size: 11px;
+}
+@media (max-width: 620px) {
+  .hero-home::before { background-position: center 45%; }
+  .page-hero::before { background-position: center 43%; }
+  .contact-human-photo,
+  .contact-human-photo img { min-height: 235px; }
+}
