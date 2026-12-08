@@ -4,12 +4,12 @@ The checkout page is built for a static GitHub Pages website. It uses **provider
 
 ## Before switching payments on
 
-1. Choose and confirm Vero Vin's report price in Australian dollars (AUD). No price has been assumed in the website.
+1. Confirm that the current checkout price of A$99.00 matches Vero Vin's real report price. This amount comes from the supplied reference video and must match the amount created in the merchant dashboard before accepting live orders.
 2. Use your own merchant accounts, with the legal business identity, payout bank account, email receipts and refund/cancellation terms completed.
-3. In Stripe, create a one-time Payment Link for the report. Enable card payments and, where eligible, Google Pay, Apple Pay and Link in the Stripe dashboard. Stripe's hosted Checkout can present cards, Google Pay and Link depending on account settings, customer device and browser.
+3. In Stripe, create a one-time Payment Link for the Vero Vin Vehicle History Report at A$99.00 AUD. Enable card payments, Google Pay and Link where eligible, and enable promotion codes only if Vero Vin intends to accept coupons. Stripe's hosted Checkout shows payment methods according to account settings, customer device and browser.
 4. Set the Stripe after-payment redirect to your live site's `payment-success.html` page. If your provider supports a cancel/return URL, use `payment-cancelled.html`.
 5. In your PayPal Business account, create a payment link for the same report and configure its return/brand settings as available.
-6. Open `assets/js/payment-config.js` and paste both real payment links into `stripePaymentLink` and `paypalPaymentLink`. These are public destination URLs; **never paste secret API keys here**.
+6. Open `assets/js/payment-config.js` and paste the actual Stripe Payment Link and optional PayPal Business link into `stripePaymentLink` and `paypalPaymentLink`. These are public destination URLs; **never paste secret API keys here**. The home form now moves directly to the full billing/order checkout before this link is set, but Place Order will correctly stop rather than pretend a payment has been made.
 7. Re-check the configured product name, AUD price, terms, refund policy and report delivery promise in both provider dashboards.
 
 ## Test safely before accepting real payments
@@ -34,3 +34,12 @@ Official setup references:
 - Stripe Checkout: https://stripe.com/au/payments/checkout
 - Stripe Payment Links: https://stripe.com/au/checkout/payment-links
 - PayPal Payment Links and Buttons: https://developer.paypal.com/payment-links-buttons/overview
+
+
+## Current flow in this version
+
+- Home form validates vehicle type, VIN/rego, make/model, customer name and email, then opens `checkout.html` immediately.
+- Checkout pre-fills the vehicle/customer details and shows billing fields, the A$99.00 AUD order summary, coupon entry, terms acceptance, and the Stripe/PayPal provider choice.
+- Place Order will send the billing/order details through Web3Forms and redirect only if the selected payment-provider link is valid and configured.
+- Card numbers and CVC are not collected by the Vero Vin static site; the payment page is hosted by the payment provider.
+- The static website does not yet write orders into Supabase or verify a Stripe webhook. Before automated fulfilment, connect the correct Supabase project, store orders with server-side access controls, and verify provider webhooks from an Edge Function.
