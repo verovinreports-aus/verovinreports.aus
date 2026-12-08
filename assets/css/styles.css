@@ -758,7 +758,7 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
 .express-link:hover { filter: brightness(.97); }
 .express-link-symbol {
   display: grid; place-items: center; width: 22px; height: 22px;
-  color: #00d775; background: #073c2c; border-radius: 50%; font-size: 23px; font-weight: 900; line-height: 1;
+  color: #fff; background: #073c2c; border-radius: 50%; font-size: 23px; font-weight: 900; line-height: 1;
 }
 .express-link .express-wordmark { font-size: 18px; font-weight: 800; }
 .express-note { margin: 13px 0 0; color: #8190a0; font-size: 10px; line-height: 1.65; }
