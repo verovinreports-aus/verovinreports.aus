@@ -61,10 +61,19 @@
     return "VV-" + token;
   }
 
-  function isHttpsUrl(value) {
+  function isProviderPaymentLink(value, provider) {
     try {
       var parsed = new URL(value);
-      return parsed.protocol === "https:";
+      if (parsed.protocol !== "https:") return false;
+      var host = parsed.hostname.toLowerCase();
+      if (provider === "stripe") {
+        return host === "stripe.com" || host.endsWith(".stripe.com");
+      }
+      if (provider === "paypal") {
+        return host === "paypal.com" || host.endsWith(".paypal.com") ||
+          host === "paypal.me" || host.endsWith(".paypal.me");
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -140,7 +149,7 @@
 
         if (checkoutPath) {
           var orderWasSaved = writePendingOrder(order);
-          redirectToCheckout = orderWasSaved && (isHttpsUrl(paymentConfig.stripePaymentLink) || isHttpsUrl(paymentConfig.paypalPaymentLink));
+          redirectToCheckout = orderWasSaved && (isProviderPaymentLink(paymentConfig.stripePaymentLink, "stripe") || isProviderPaymentLink(paymentConfig.paypalPaymentLink, "paypal"));
         }
 
         if (status) {
@@ -180,8 +189,8 @@
     var configNote = document.getElementById("checkout-config-note");
     var stripeUrl = String(paymentConfig.stripePaymentLink || "").trim();
     var paypalUrl = String(paymentConfig.paypalPaymentLink || "").trim();
-    var stripeReady = isHttpsUrl(stripeUrl);
-    var paypalReady = isHttpsUrl(paypalUrl);
+    var stripeReady = isProviderPaymentLink(stripeUrl, "stripe");
+    var paypalReady = isProviderPaymentLink(paypalUrl, "paypal");
 
     function setValue(id, value) {
       var node = document.getElementById(id);
@@ -205,8 +214,20 @@
       }
     }
 
-    if (stripeButton) stripeButton.disabled = !(order && stripeReady);
-    if (paypalButton) paypalButton.disabled = !(order && paypalReady);
+    if (stripeButton) {
+      stripeButton.disabled = !(order && stripeReady);
+      if (!stripeReady) {
+        var stripeHint = stripeButton.querySelector(".pay-option-copy small");
+        if (stripeHint) stripeHint.textContent = "Not active until the Vero Vin Stripe link is added";
+      }
+    }
+    if (paypalButton) {
+      paypalButton.disabled = !(order && paypalReady);
+      if (!paypalReady) {
+        var paypalHint = paypalButton.querySelector(".pay-option-copy small");
+        if (paypalHint) paypalHint.textContent = "Not active until the Vero Vin PayPal link is added";
+      }
+    }
 
     if (order && (stripeReady || paypalReady) && configNote) {
       configNote.hidden = true;
