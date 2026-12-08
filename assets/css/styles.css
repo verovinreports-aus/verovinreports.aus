@@ -750,11 +750,8 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
 .express-payment-button:focus-visible { outline: 3px solid rgba(43,111,190,.45); outline-offset: 3px; }
 .express-payment-button:disabled { cursor: not-allowed; opacity: .6; transform: none; box-shadow: none; }
 .express-wordmark { font-size: 15px; font-weight: 700; letter-spacing: -.04em; }
-.express-google-g {
-  font-size: 27px; font-weight: 900; line-height: 1;
-  background: conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 49%,#fbbc05 49% 73%,#ea4335 73% 88%,#4285f4 88% 100%);
-  background-clip: text; -webkit-background-clip: text; color: transparent;
-}
+.express-brand-logo { display: block; width: 27px; height: 27px; flex: 0 0 auto; object-fit: contain; }
+.express-apple-logo { width: 22px; height: 27px; }
 .express-apple { background: #000; border-color: #000; }
 .express-apple-mark { width: 21px; height: 25px; color: #fff; }
 .express-link { color: #052f20; background: #00d775; border-color: #00d775; }
