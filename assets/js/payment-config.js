@@ -6,5 +6,5 @@ window.VERO_VIN_PAYMENTS = Object.freeze({
   stripePaymentLink: "",
   currency: "AUD",
   amountAUD: "79.00",
-  reportName: "Vero Vin PPSR Certified History Check"
+  reportName: "Vero Vin Vehicle History Report"
 });
