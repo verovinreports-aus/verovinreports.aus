@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b2f">
+  <meta name="description" content="Review your Vero Vin vehicle history report request and continue to the secure payment provider.">
+  <title>Secure Checkout | Vero Vin Vehicle History Reports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/payment-config.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body class="page-checkout">
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="index.html" aria-label="Vero Vin home">
+  <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
+    <path d="M4 20.5 6.6 14a4 4 0 0 1 3.7-2.5h10.9c1.2 0 2.3.5 3.1 1.4l3.1 3.5 2.1 1.4v4.3H4v-1.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="m8.2 14.2 1.4-2.7h10.9c.7 0 1.4.3 1.9.9l2 2.3H8.2Z" fill="#ffd06a"/>
+    <circle cx="9.3" cy="22" r="2.7" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="23.7" cy="22" r="2.7" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/>
+  </svg></span>
+  <span class="brand-text"><span class="brand-name">VERO <b>VIN</b></span><span class="brand-tagline">VEHICLE HISTORY REPORTS</span></span>
+</a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+      <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="reports.html">Vehicle reports</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content">
+    <section class="checkout-page-hero">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a><span>/</span>Secure checkout</div>
+        <span class="checkout-kicker"><span class="status-pip" aria-hidden="true"></span> Secure payment options</span>
+        <h1>Review your report request.</h1>
+        <p>Your card details are entered with the payment provider, not on this Vero Vin page. Check your vehicle details and the price displayed by your chosen provider before you approve any payment.</p>
+      </div>
+    </section>
+    <section class="checkout-shell">
+      <div class="container checkout-layout">
+        <section class="checkout-card" aria-labelledby="order-heading">
+          <div class="checkout-card-head">
+            <h2 id="order-heading">Your order</h2>
+            <p>Review the report request details before continuing.</p>
+          </div>
+          <div class="checkout-card-body">
+            <span class="checkout-label">Report summary</span>
+            <div class="order-product">
+              <div class="order-product-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3.5 20.5 6 14.2a4 4 0 0 1 3.7-2.5h10.7c1.2 0 2.3.5 3.1 1.4l3.1 3.5 1.9 1.4v4.3H3.5v-1.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 14.5 1.4-2.6h10.7c.7 0 1.4.3 1.9.9l1.9 2.2H8Z" fill="#ffd06a"/><circle cx="8.8" cy="22" r="2.5" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/><circle cx="23.2" cy="22" r="2.5" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/></svg></div>
+              <div class="order-product-copy">
+                <h3 id="checkout-product-name">Vehicle History Report</h3>
+                <p>Vehicle-history information for your requested vehicle. Exact data coverage and availability depend on the report and its data sources.</p>
+                <span class="order-pill"><span class="status-pip" aria-hidden="true" style="width:6px;height:6px;box-shadow:none"></span> One report request</span>
+              </div>
+            </div>
+            <div class="order-meta">
+              <div class="order-meta-row"><span>Order reference</span><strong id="checkout-order-ref">Will be generated after request</strong></div>
+              <div class="order-meta-row"><span>Vehicle type</span><strong id="checkout-vehicle-type">Not supplied</strong></div>
+              <div class="order-meta-row"><span>Registration / VIN</span><strong id="checkout-rego">Not supplied</strong></div>
+              <div class="order-meta-row"><span>Make / model</span><strong id="checkout-vehicle">Not supplied</strong></div>
+              <div class="order-meta-row"><span>Contact email</span><strong id="checkout-email">Not supplied</strong></div>
+            </div>
+            <div class="order-total">
+              <span>Total</span>
+              <strong id="checkout-price">Shown by secure payment provider<small>Confirm the amount before approving payment</small></strong>
+            </div>
+            <div class="secure-note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.6-3.2 7.7-8 9.5-4.8-1.8-8-4.9-8-9.5V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.3 2.3 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Vero Vin does not ask you to type card numbers or CVC codes on this website. The payment provider handles the payment fields and shows its final payable amount.</span>
+            </div>
+            <a class="checkout-back" href="index.html"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back to vehicle details</a>
+          </div>
+        </section>
+
+        <section class="checkout-card" aria-labelledby="payment-heading">
+          <div class="checkout-card-head">
+            <h2 id="payment-heading">Choose your payment method</h2>
+            <p>Continue to a secure, provider-hosted checkout. Available methods may vary by device, browser and provider settings.</p>
+          </div>
+          <div class="checkout-card-body">
+            <span class="checkout-label">Available payment methods</span>
+            <div class="payment-method-tags" aria-label="Payment methods expected at checkout">
+              <span>Debit / credit card</span><span>Google Pay</span><span>Stripe Link</span><span>PayPal</span>
+            </div>
+            <button id="stripe-pay-button" class="pay-option is-primary" type="button" disabled>
+              <span class="pay-brand-mark">S</span>
+              <span class="pay-option-copy"><strong>Card, Google Pay or Link</strong><small>Secure checkout powered by Stripe</small></span>
+              <svg class="pay-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="paypal-pay-button" class="pay-option" type="button" disabled>
+              <span class="pay-brand-mark">P</span>
+              <span class="pay-option-copy"><strong>Pay with PayPal</strong><small>Continue using your PayPal checkout link</small></span>
+              <svg class="pay-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="checkout-status" id="checkout-status" role="status" aria-live="polite"></p>
+            <div id="checkout-config-note" class="checkout-config-note">
+              <strong>Secure checkout is not activated yet.</strong>
+              The payment layout is ready, but Vero Vin's Stripe and PayPal merchant links have not been configured. Payments are deliberately disabled until the real business payment links and report price are set.
+              <br><a href="PAYMENTS_SETUP.md">View payment setup notes</a>
+            </div>
+            <p style="margin:17px 0 0;color:#8391a1;font-size:10px;line-height:1.7">Submitting a report request is not the same as payment confirmation. Vero Vin should verify payment in the provider dashboard before preparing or delivering a paid report.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div><a class="brand" href="index.html" aria-label="Vero Vin home">
+  <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
+    <path d="M4 20.5 6.6 14a4 4 0 0 1 3.7-2.5h10.9c1.2 0 2.3.5 3.1 1.4l3.1 3.5 2.1 1.4v4.3H4v-1.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="m8.2 14.2 1.4-2.7h10.9c.7 0 1.4.3 1.9.9l2 2.3H8.2Z" fill="#ffd06a"/>
+    <circle cx="9.3" cy="22" r="2.7" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="23.7" cy="22" r="2.7" fill="#071b2f" stroke="currentColor" stroke-width="1.6"/>
+  </svg></span>
+  <span class="brand-text"><span class="brand-name">VERO <b>VIN</b></span><span class="brand-tagline">VEHICLE HISTORY REPORTS</span></span>
+</a><p class="footer-description">Australian vehicle history report requests with clear information about report coverage and next steps.</p></div>
+        <div class="footer-col"><h3>Explore</h3><div class="footer-links"><a href="about.html">About Vero Vin</a><a href="reports.html">Vehicle reports</a><a href="how-it-works.html">How it works</a><a href="contact.html">Contact</a></div></div>
+        <div class="footer-col"><h3>Information</h3><div class="footer-links"><a href="privacy.html">Privacy notice</a><a href="https://www.ppsr.gov.au/" target="_blank" rel="noopener noreferrer">Australian Government PPSR ↗</a><a href="mailto:verovinreports.organization@gmail.com">Email Vero Vin</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© <span data-year>2026</span> Vero Vin. All rights reserved.</span><span>Report coverage and price must be confirmed before payment.</span></div>
+    </div>
+  </footer>
+</body>
+</html>
