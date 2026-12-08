@@ -55,7 +55,7 @@
       var originalLabel = submit ? submit.innerHTML : "";
       if (status) {
         status.className = "form-status is-visible";
-        status.textContent = "Sending your enquiry securely…";
+        status.textContent = "Sending your report request securely…";
       }
       if (submit) {
         submit.disabled = true;
@@ -77,7 +77,7 @@
         }
         if (status) {
           status.className = "form-status is-visible is-success";
-          status.textContent = "Thank you — your enquiry has been sent. Vero Vin can now review your message.";
+          status.textContent = form.getAttribute("data-success-message") || "Thanks — your message has been sent to Vero Vin.";
         }
         form.reset();
       } catch (error) {
