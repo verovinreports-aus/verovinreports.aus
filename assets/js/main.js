@@ -1,8 +1,104 @@
 (function () {
   "use strict";
+
   document.documentElement.classList.add("js");
   var paymentConfig = window.VERO_VIN_PAYMENTS || {};
+  var WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+  var ACCESS_KEY = "bb15d753-8df5-476a-82b2-e40008a3857e";
 
+  function createOrderReference() {
+    var token = "";
+    try {
+      token = window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
+        : "";
+    } catch (_) {}
+    if (!token) token = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+    return "VV-" + token;
+  }
+
+  function readOrder() {
+    try {
+      var raw = sessionStorage.getItem("veroVinPendingOrder");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function saveOrder(order) {
+    try {
+      sessionStorage.setItem("veroVinPendingOrder", JSON.stringify(order));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function clearOrder() {
+    try { sessionStorage.removeItem("veroVinPendingOrder"); } catch (_) {}
+  }
+
+  function stripeLinkIsReady() {
+    try {
+      var url = new URL(String(paymentConfig.stripePaymentLink || "").trim());
+      return url.protocol === "https:" &&
+        (url.hostname === "stripe.com" || url.hostname.endsWith(".stripe.com"));
+    } catch (_) { return false; }
+  }
+
+  function makeStripeUrl(order, promoCode) {
+    var target = new URL(String(paymentConfig.stripePaymentLink));
+    if (order && order.orderReference) target.searchParams.set("client_reference_id", order.orderReference);
+    if (order && order.email) target.searchParams.set("prefilled_email", order.email);
+    if (promoCode) target.searchParams.set("prefilled_promo_code", promoCode);
+    return target.toString();
+  }
+
+  function setFormStatus(node, kind, message) {
+    if (!node) return;
+    node.className = "form-status is-visible" + (kind ? " is-" + kind : "");
+    node.textContent = message;
+  }
+
+  function setCheckoutStatus(node, kind, message) {
+    if (!node) return;
+    node.className = "checkout-status is-visible is-" + kind;
+    node.textContent = message;
+  }
+
+  function sendWeb3Forms(payload) {
+    return fetch(WEB3FORMS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      return response.json().then(function (result) {
+        if (!response.ok || !result || result.success !== true) {
+          var message = result && (result.message || (result.body && result.body.message));
+          throw new Error(message || "Web3Forms did not accept this submission.");
+        }
+        return result;
+      });
+    });
+  }
+
+  function setButtonBusy(button, busy, label) {
+    if (!button) return;
+    button.disabled = !!busy;
+    if (busy) {
+      button.setAttribute("aria-busy", "true");
+      if (label) button.textContent = label;
+    } else {
+      button.removeAttribute("aria-busy");
+    }
+  }
+
+  function setText(id, value, fallback) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = value || fallback || "Not supplied";
+  }
+
+  /* Mobile navigation */
   var menuButton = document.querySelector(".menu-toggle");
   var nav = document.querySelector("#primary-nav");
   if (menuButton && nav) {
@@ -15,6 +111,7 @@
       link.addEventListener("click", function () {
         nav.classList.remove("is-open");
         menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation");
       });
     });
     document.addEventListener("keydown", function (event) {
@@ -26,279 +123,228 @@
     });
   }
 
+  /* Current copyright year */
   document.querySelectorAll("[data-year]").forEach(function (node) {
     node.textContent = String(new Date().getFullYear());
   });
 
-  function readOrder() {
-    try {
-      var raw = sessionStorage.getItem("veroVinPendingOrder");
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) { return null; }
-  }
-  function saveOrder(order) {
-    try {
-      sessionStorage.setItem("veroVinPendingOrder", JSON.stringify(order));
-      return true;
-    } catch (_) { return false; }
-  }
-  function createOrderReference() {
-    var token = "";
-    try {
-      token = window.crypto && window.crypto.randomUUID
-        ? window.crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
-        : "";
-    } catch (_) {}
-    if (!token) token = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
-    return "VV-" + token;
-  }
-  function stripeLinkIsReady() {
-    try {
-      var u = new URL(String(paymentConfig.stripePaymentLink || "").trim());
-      return u.protocol === "https:" && (u.hostname === "stripe.com" || u.hostname.endsWith(".stripe.com"));
-    } catch (_) { return false; }
-  }
-  function makeStripeUrl(order, promo) {
-    var target = new URL(String(paymentConfig.stripePaymentLink));
-    if (order && order.orderReference) target.searchParams.set("client_reference_id", order.orderReference);
-    if (order && order.email) target.searchParams.set("prefilled_email", order.email);
-    if (promo) target.searchParams.set("prefilled_promo_code", promo);
-    return target.toString();
-  }
-  function setStatus(node, kind, message) {
-    if (!node) return;
-    node.className = "checkout-status is-visible " + kind;
-    node.textContent = message;
-  }
-  function setValue(id, value, fallback) {
-    var node = document.getElementById(id);
-    if (node) node.textContent = value || fallback || "Not supplied";
-  }
-  function setDisabled(button, disabled) {
-    if (!button) return;
-    button.disabled = !!disabled;
-    button.setAttribute("aria-disabled", String(!!disabled));
-  }
-
+  /* Gentle scroll reveals; content stays visible when motion is reduced. */
   var revealItems = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var observer = new IntersectionObserver(function (entries, obs) {
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var revealObserver = new IntersectionObserver(function (entries, observer) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add("in-view");
-          obs.unobserve(entry.target);
+          observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
-    revealItems.forEach(function (item) { observer.observe(item); });
+    }, { threshold: 0.12, rootMargin: "0px 0px -26px 0px" });
+    revealItems.forEach(function (item) { revealObserver.observe(item); });
   } else {
     revealItems.forEach(function (item) { item.classList.add("in-view"); });
   }
 
-  /* Home form: validate the initial request and carry it into checkout.
-     Billing/order details are submitted from checkout after the customer reviews them. */
+  /* 1. Homepage request:
+     send the enquiry email first, then carry the request into checkout. */
   var startForm = document.getElementById("vehicle-enquiry");
   if (startForm && startForm.classList.contains("js-checkout-start")) {
-    startForm.addEventListener("submit", function (event) {
+    startForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!startForm.reportValidity()) return;
+
       var button = startForm.querySelector('button[type="submit"]');
       var status = startForm.querySelector(".form-status");
-      if (button) {
-        button.disabled = true;
-        button.setAttribute("aria-busy", "true");
-        button.textContent = "Opening checkout…";
-      }
-      if (status) {
-        status.className = "form-status is-visible";
-        status.textContent = "Your vehicle details are saved. Opening billing details…";
-      }
+      var originalLabel = button ? button.innerHTML : "";
+      setButtonBusy(button, true, "Sending request…");
+      setFormStatus(status, "", "Sending your vehicle report request securely…");
+
       var data = new FormData(startForm);
+      var orderReference = createOrderReference();
+      data.set("access_key", ACCESS_KEY);
+      data.set("subject", "New Vero Vin vehicle report request — " + orderReference);
+      data.set("from_name", "Vero Vin Website");
+      data.set("order_reference", orderReference);
+      data.set("payment_status", "Vehicle request received; payment pending. Do not fulfil until payment is verified.");
+      var payload = Object.fromEntries(data.entries());
+
       var order = {
-        orderReference: String(data.get("order_reference") || createOrderReference()),
-        vehicleType: String(data.get("vehicle_type") || ""),
-        registrationOrVin: String(data.get("registration_or_vin") || "").trim(),
-        vehicle: String(data.get("vehicle") || "").trim(),
-        name: String(data.get("name") || "").trim(),
-        email: String(data.get("email") || "").trim(),
-        consent: data.get("consent") ? "Yes" : "No",
+        orderReference: orderReference,
+        vehicleType: String(payload.vehicle_type || ""),
+        registrationOrVin: String(payload.registration_or_vin || "").trim(),
+        vehicle: String(payload.vehicle || "").trim(),
+        name: String(payload.name || "").trim(),
+        email: String(payload.email || "").trim(),
+        consent: payload.consent ? "Yes" : "No",
         amountAUD: "79.00",
         currency: "AUD",
         paymentStatus: "Pending payment",
         createdAt: new Date().toISOString()
       };
+
       if (!saveOrder(order)) {
-        if (button) {
-          button.disabled = false;
-          button.removeAttribute("aria-busy");
-          button.textContent = "Continue to checkout";
-        }
-        if (status) {
-          status.className = "form-status is-visible is-error";
-          status.textContent = "Your browser blocked checkout storage. Please enable site storage and try again.";
-        }
+        setButtonBusy(button, false);
+        if (button) button.innerHTML = originalLabel;
+        setFormStatus(status, "error", "This browser is blocking checkout storage. Please allow site storage, then try again.");
         return;
       }
-      window.location.assign(startForm.getAttribute("data-next-url") || "checkout.html");
+
+      try {
+        await sendWeb3Forms(payload);
+        setFormStatus(status, "success", "Request email accepted. Opening your billing and checkout details…");
+        setButtonBusy(button, true, "Opening checkout…");
+        window.setTimeout(function () {
+          window.location.assign(startForm.getAttribute("data-next-url") || "checkout.html");
+        }, 450);
+      } catch (_) {
+        clearOrder();
+        setButtonBusy(button, false);
+        if (button) button.innerHTML = originalLabel;
+        setFormStatus(status, "error", "We couldn't send the request email. No order was submitted. Please try again or email verovinreports.organization@gmail.com.");
+      }
     });
   }
 
-  /* General contact form continues to use Web3Forms. */
+  /* 2. Contact form: send to Web3Forms and only show success when the API accepts it. */
   document.querySelectorAll("form.js-web3form").forEach(function (form) {
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!form.reportValidity()) return;
+
       var button = form.querySelector('button[type="submit"]');
       var status = form.querySelector(".form-status");
-      var original = button ? button.innerHTML : "";
-      if (status) {
-        status.className = "form-status is-visible";
-        status.textContent = "Sending your message securely…";
-      }
-      if (button) {
-        button.disabled = true;
-        button.setAttribute("aria-busy", "true");
-        button.textContent = "Sending…";
-      }
+      var originalLabel = button ? button.innerHTML : "";
+      setButtonBusy(button, true, "Sending…");
+      setFormStatus(status, "", "Sending your message securely…");
+
       try {
-        var response = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
-        });
-        var result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || "Unable to send");
-        if (status) {
-          status.className = "form-status is-visible is-success";
-          status.textContent = form.getAttribute("data-success-message") || "Thanks — your message has been sent to Vero Vin.";
-        }
+        var payload = Object.fromEntries(new FormData(form).entries());
+        payload.access_key = ACCESS_KEY;
+        var result = await sendWeb3Forms(payload);
+        setFormStatus(status, "success", form.getAttribute("data-success-message") || "Thanks — your message has been accepted by Web3Forms.");
         form.reset();
       } catch (_) {
-        if (status) {
-          status.className = "form-status is-visible is-error";
-          status.textContent = "Sorry, we couldn't send that just now. Please try again, or email verovinreports.organization@gmail.com.";
-        }
+        setFormStatus(status, "error", "We couldn't send your message. Please try again or email verovinreports.organization@gmail.com.");
       } finally {
-        if (button) {
-          button.disabled = false;
-          button.removeAttribute("aria-busy");
-          button.innerHTML = original;
-        }
+        setButtonBusy(button, false);
+        if (button) button.innerHTML = originalLabel;
       }
     });
   });
 
-  /* Checkout: populate the order, then expose secure Stripe shortcuts and card checkout. */
+  /* 3. Checkout form:
+     send the full billing/order email even before the merchant link is configured.
+     If Stripe is not configured, never pretend that a payment was taken. */
   if (document.body.classList.contains("page-checkout")) {
     var order = readOrder();
     var stripeReady = stripeLinkIsReady();
-    var alert = document.getElementById("checkout-cart-alert");
+    var cartAlert = document.getElementById("checkout-cart-alert");
     var expressButtons = Array.prototype.slice.call(document.querySelectorAll("[data-express-method]"));
     var expressStatus = document.getElementById("express-status");
     var checkoutStatus = document.getElementById("checkout-status");
     var configNote = document.getElementById("checkout-config-note");
     var billingForm = document.getElementById("checkout-billing-form");
-    var placeOrder = document.getElementById("place-order-button");
+    var placeOrderButton = document.getElementById("place-order-button");
     var orderRefField = document.getElementById("billing-order-reference");
     var initialConsent = document.getElementById("billing-initial-consent");
+    var couponInput = document.getElementById("checkout-coupon-code");
     var amount = "79.00";
 
     if (order) {
-      setValue("checkout-order-ref", order.orderReference);
-      setValue("payment-return-ref", order.orderReference);
+      setText("checkout-order-ref", order.orderReference);
       if (orderRefField) orderRefField.value = order.orderReference;
       if (initialConsent) initialConsent.value = order.consent || "No";
-      var names = String(order.name || "").trim().split(/\s+/);
-      var fields = {
-        "billing-first-name": names[0] || "",
-        "billing-last-name": names.length > 1 ? names.slice(1).join(" ") : "",
+
+      var nameParts = String(order.name || "").trim().split(/\s+/);
+      var prefills = {
+        "billing-first-name": nameParts[0] || "",
+        "billing-last-name": nameParts.length > 1 ? nameParts.slice(1).join(" ") : "",
         "billing-email": order.email || "",
         "billing-vehicle-rego": order.registrationOrVin || "",
         "billing-vehicle-name": order.vehicle || "",
         "billing-vehicle-type": order.vehicleType || ""
       };
-      Object.keys(fields).forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el && fields[id]) el.value = fields[id];
+      Object.keys(prefills).forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field && prefills[id]) field.value = prefills[id];
       });
-      setValue("order-vehicle-description", [
+
+      setText("order-vehicle-description", [
         order.vehicleType, order.vehicle,
         order.registrationOrVin ? "VIN/REGO " + order.registrationOrVin : ""
       ].filter(Boolean).join(" · "), "Vehicle details from your request");
-      if (alert) {
-        alert.classList.remove("is-warning");
-        var strong = alert.querySelector("strong");
-        var detail = alert.querySelector("span:not(.checkout-alert-check)");
-        if (strong) strong.textContent = "Your PPSR Certified History Check has been added to your order.";
-        if (detail) detail.textContent = "Check the vehicle and billing details below before placing your order.";
+
+      if (cartAlert) {
+        cartAlert.classList.remove("is-warning");
+        var alertHeading = cartAlert.querySelector("strong");
+        var alertBody = cartAlert.querySelector("span:not(.checkout-alert-check)");
+        if (alertHeading) alertHeading.textContent = "Your PPSR Certified History Check has been added to your order.";
+        if (alertBody) alertBody.textContent = "Review the vehicle and billing details below before placing your order.";
       }
-    } else {
-      if (alert) {
-        alert.classList.add("is-warning");
-        var alertStrong = alert.querySelector("strong");
-        var alertDetail = alert.querySelector("span:not(.checkout-alert-check)");
-        if (alertStrong) alertStrong.textContent = "Start your vehicle history report order.";
-        if (alertDetail) alertDetail.textContent = "No previous vehicle request was found. Enter your vehicle and billing details below to continue.";
-      }
-      if (orderRefField) orderRefField.value = "";
+    } else if (cartAlert) {
+      cartAlert.classList.add("is-warning");
+      var emptyHeading = cartAlert.querySelector("strong");
+      var emptyBody = cartAlert.querySelector("span:not(.checkout-alert-check)");
+      if (emptyHeading) emptyHeading.textContent = "Start your vehicle history report order.";
+      if (emptyBody) emptyBody.textContent = "No previous vehicle request was found. Enter the vehicle and billing details below to continue.";
     }
 
+    if (configNote) {
+      if (stripeReady) {
+        configNote.hidden = true;
+      } else {
+        configNote.hidden = false;
+        configNote.innerHTML = "<strong>Secure checkout is not active yet.</strong> Your order request can still be emailed to Vero Vin, but no payment will be taken until the real Stripe Payment Link is configured.";
+      }
+    }
+
+    /* Express wallet shortcuts: send a request email before handing off to Stripe. */
     var expressRequestInFlight = false;
     expressButtons.forEach(function (button) {
       button.addEventListener("click", async function () {
         if (expressRequestInFlight) return;
         if (!stripeReady) {
-          setStatus(expressStatus, "is-error", "Express checkout is not active yet. Vero Vin's Stripe Payment Link must be connected before Google Pay, Apple Pay or Link can take payment.");
-          if (configNote) configNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          setCheckoutStatus(expressStatus, "error", "Secure wallet checkout is not active yet. No payment has been taken. Vero Vin's Stripe Payment Link must be configured first.");
+          if (configNote) configNote.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
           return;
         }
         if (!order || !order.registrationOrVin || !order.email) {
-          setStatus(expressStatus, "is-error", "For express checkout, start with the vehicle form on the home page and enter the VIN/rego plus email first.");
+          setCheckoutStatus(expressStatus, "error", "Start with the homepage vehicle form and enter the VIN/rego and email before using express checkout.");
           return;
         }
-        var promo = document.getElementById("checkout-coupon-code");
-        var accessKeyField = document.querySelector('#checkout-billing-form [name="access_key"]');
-        var expressPayload = {
-          access_key: accessKeyField ? accessKeyField.value : "",
-          subject: "Vero Vin PPSR Certified History Check " + order.orderReference + " — express checkout",
-          from_name: "Vero Vin Express Checkout",
-          order_reference: order.orderReference,
-          product: "Vero Vin PPSR Certified History Check",
-          subtotal: "79.00 AUD",
-          currency: "AUD",
-          registration_or_vin: order.registrationOrVin,
-          vehicle_type: order.vehicleType,
-          vehicle: order.vehicle,
-          name: order.name,
-          email: order.email,
-          consent: order.consent || "No",
-          payment_status: "Pending payment — verify in Stripe Dashboard before report fulfilment"
-        };
+
         expressRequestInFlight = true;
-        button.disabled = true;
-        button.setAttribute("aria-busy", "true");
-        setStatus(expressStatus, "is-info", "Saving the report request and opening Stripe's secure checkout…");
+        setButtonBusy(button, true, "Opening…");
+        setCheckoutStatus(expressStatus, "info", "Sending your report request and preparing secure checkout…");
         try {
-          var response = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(expressPayload)
-          });
-          var result = await response.json();
-          if (!response.ok || !result.success) throw new Error(result.message || "Could not send the report request");
-          window.location.assign(makeStripeUrl(order, promo ? promo.value.trim() : ""));
+          var expressPayload = {
+            access_key: ACCESS_KEY,
+            subject: "Vero Vin PPSR Certified History Check — " + order.orderReference,
+            from_name: "Vero Vin Express Checkout",
+            order_reference: order.orderReference,
+            product: "Vero Vin PPSR Certified History Check",
+            subtotal: amount + " AUD",
+            currency: "AUD",
+            registration_or_vin: order.registrationOrVin,
+            vehicle_type: order.vehicleType,
+            vehicle: order.vehicle,
+            name: order.name,
+            email: order.email,
+            consent: order.consent || "No",
+            payment_status: "Pending payment — verify with Stripe before fulfilment"
+          };
+          await sendWeb3Forms(expressPayload);
+          window.location.assign(makeStripeUrl(order, couponInput ? couponInput.value.trim() : ""));
         } catch (_) {
-          setStatus(expressStatus, "is-error", "We couldn't prepare express checkout. No payment has been taken. Please try again or email verovinreports.organization@gmail.com.");
+          setCheckoutStatus(expressStatus, "error", "We couldn't prepare checkout. No payment was taken. Please retry or email verovinreports.organization@gmail.com.");
         } finally {
           expressRequestInFlight = false;
-          button.disabled = false;
-          button.removeAttribute("aria-busy");
+          setButtonBusy(button, false);
         }
       });
     });
 
     var couponButton = document.getElementById("apply-coupon-button");
-    var couponInput = document.getElementById("checkout-coupon-code");
     var couponMessage = document.getElementById("coupon-message");
     if (couponButton) {
       couponButton.addEventListener("click", function () {
@@ -307,16 +353,9 @@
           if (couponMessage) couponMessage.textContent = "Enter a coupon code first.";
           return;
         }
-        if (couponMessage) couponMessage.textContent = "Code saved for secure checkout. Stripe will validate it only if promotion codes are enabled on Vero Vin's Payment Link.";
+        if (couponMessage) couponMessage.textContent = "Code entered. Any discount is applied only if Stripe validates the code and displays the reduced total.";
         if (couponInput) couponInput.setAttribute("data-coupon-saved", "true");
       });
-    }
-
-    if (!stripeReady && configNote) {
-      configNote.hidden = false;
-      configNote.innerHTML = "<strong>Secure checkout is not connected yet.</strong> The order form and A$79 total are ready, but the real Stripe Payment Link has not been added. No payment will be taken until the correct merchant link is configured.";
-    } else if (stripeReady && configNote) {
-      configNote.hidden = true;
     }
 
     if (billingForm) {
@@ -324,41 +363,31 @@
         event.preventDefault();
         if (!billingForm.reportValidity()) return;
 
-        if (!stripeReady) {
-          setStatus(checkoutStatus, "is-error", "Checkout is not live yet. The Stripe Payment Link for the A$79.00 report must be configured first. No charge has been made and the order has not been sent.");
-          if (configNote) configNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          return;
-        }
-
-        var button = placeOrder;
-        var original = button ? button.innerHTML : "";
-        if (button) {
-          button.disabled = true;
-          button.setAttribute("aria-busy", "true");
-          button.textContent = "Preparing secure checkout…";
-        }
-        setStatus(checkoutStatus, "is-info", "Sending your report order details…");
+        var originalLabel = placeOrderButton ? placeOrderButton.innerHTML : "";
+        setButtonBusy(placeOrderButton, true, "Sending order details…");
+        setCheckoutStatus(checkoutStatus, "info", "Sending your order details to Vero Vin…");
 
         try {
-          var fd = new FormData(billingForm);
-          var ref = order && order.orderReference ? order.orderReference : createOrderReference();
-          fd.set("order_reference", ref);
-          fd.set("subtotal", amount + " AUD");
-          fd.set("currency", "AUD");
-          fd.set("product", "Vero Vin PPSR Certified History Check");
-          fd.set("payment_status", "Pending payment — verify in Stripe Dashboard before report fulfilment");
-          fd.set("subject", "Vero Vin PPSR Certified History Check " + ref);
-          var payload = Object.fromEntries(fd.entries());
-          var response = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          var result = await response.json();
-          if (!response.ok || !result.success) throw new Error(result.message || "Unable to send order");
+          var formData = new FormData(billingForm);
+          var currentRef = order && order.orderReference ? order.orderReference : createOrderReference();
+          var paymentStatus = stripeReady
+            ? "Order received — payment pending with Stripe. Verify before fulfilment."
+            : "Order details received — payment not taken because Stripe is not configured. Do not fulfil.";
+
+          formData.set("access_key", ACCESS_KEY);
+          formData.set("order_reference", currentRef);
+          formData.set("product", "Vero Vin PPSR Certified History Check");
+          formData.set("subtotal", amount + " AUD");
+          formData.set("currency", "AUD");
+          formData.set("payment_status", paymentStatus);
+          formData.set("subject", "Vero Vin PPSR Certified History Check — " + currentRef);
+          formData.set("from_name", "Vero Vin Checkout");
+
+          var payload = Object.fromEntries(formData.entries());
+          await sendWeb3Forms(payload);
 
           var finalOrder = {
-            orderReference: ref,
+            orderReference: currentRef,
             vehicleType: String(payload.vehicle_type || ""),
             registrationOrVin: String(payload.registration_or_vin || ""),
             vehicle: String(payload.vehicle_name || ""),
@@ -367,24 +396,37 @@
             consent: String(payload.consent_from_initial_request || "No"),
             amountAUD: amount,
             currency: "AUD",
-            paymentStatus: "Pending payment",
+            paymentStatus: stripeReady ? "Pending payment" : "Payment not configured — no payment taken",
             createdAt: (order && order.createdAt) || new Date().toISOString()
           };
           saveOrder(finalOrder);
-          var promoField = document.getElementById("checkout-coupon-code");
-          window.location.assign(makeStripeUrl(finalOrder, promoField ? promoField.value.trim() : ""));
-        } catch (_) {
-          setStatus(checkoutStatus, "is-error", "We could not submit your report order. No payment was taken. Please try again or email verovinreports.organization@gmail.com.");
-          if (button) {
-            button.disabled = false;
-            button.removeAttribute("aria-busy");
-            button.innerHTML = original;
+
+          if (stripeReady) {
+            setCheckoutStatus(checkoutStatus, "success", "Order details sent. Opening Stripe's secure checkout…");
+            window.setTimeout(function () {
+              try {
+                window.location.assign(makeStripeUrl(finalOrder, couponInput ? couponInput.value.trim() : ""));
+              } catch (_) {
+                setButtonBusy(placeOrderButton, false);
+                if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
+                setCheckoutStatus(checkoutStatus, "error", "Stripe checkout could not be opened. No payment is confirmed; contact Vero Vin for help.");
+              }
+            }, 400);
+          } else {
+            setButtonBusy(placeOrderButton, false);
+            if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
+            setCheckoutStatus(checkoutStatus, "error", "Your order details were emailed to Vero Vin, but payment has NOT been taken. Secure checkout is not active yet.");
           }
+        } catch (_) {
+          setButtonBusy(placeOrderButton, false);
+          if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
+          setCheckoutStatus(checkoutStatus, "error", "We couldn't send your order details. No payment was taken. Please retry or email verovinreports.organization@gmail.com.");
         }
       });
     }
   }
 
+  /* Return pages display a reference only; the payment provider dashboard remains the source of truth. */
   var returnReference = document.getElementById("payment-return-ref");
   if (returnReference) {
     var returnOrder = readOrder();
