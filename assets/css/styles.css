@@ -317,6 +317,7 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
 
 /* Vero Vin real-vehicle hero photography */
 .hero-vehicle-photo {
+  animation: vv-rise .75s .1s both;
   position: relative;
   isolation: isolate;
   height: clamp(190px, 23vw, 258px);
@@ -477,5 +478,6 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
   .checkout-complete { padding: 32px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-vehicle-photo { animation: none; }
   .hero-vehicle-photo img, .pay-option { transition: none; }
 }
