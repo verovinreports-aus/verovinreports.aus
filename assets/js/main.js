@@ -2,8 +2,10 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  var paymentConfig = window.VERO_VIN_PAYMENTS || {};
   var menuButton = document.querySelector(".menu-toggle");
   var nav = document.querySelector("#primary-nav");
+
   if (menuButton && nav) {
     menuButton.addEventListener("click", function () {
       var isOpen = nav.classList.toggle("is-open");
@@ -30,6 +32,44 @@
     node.textContent = String(new Date().getFullYear());
   });
 
+  function readPendingOrder() {
+    try {
+      var value = sessionStorage.getItem("veroVinPendingOrder");
+      return value ? JSON.parse(value) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writePendingOrder(order) {
+    try {
+      sessionStorage.setItem("veroVinPendingOrder", JSON.stringify(order));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function createOrderReference() {
+    var token = "";
+    try {
+      token = (window.crypto && window.crypto.randomUUID)
+        ? window.crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
+        : "";
+    } catch (_) {}
+    if (!token) token = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+    return "VV-" + token;
+  }
+
+  function isHttpsUrl(value) {
+    try {
+      var parsed = new URL(value);
+      return parsed.protocol === "https:";
+    } catch (_) {
+      return false;
+    }
+  }
+
   var revealItems = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var revealObserver = new IntersectionObserver(function (entries, observer) {
@@ -53,9 +93,21 @@
       var submit = form.querySelector('button[type="submit"]');
       var status = form.querySelector(".form-status");
       var originalLabel = submit ? submit.innerHTML : "";
+      var redirectToCheckout = false;
+      var checkoutPath = form.getAttribute("data-next-url");
+
+      var orderReferenceField = form.querySelector('[name="order_reference"]');
+      if (orderReferenceField && !orderReferenceField.value) {
+        orderReferenceField.value = createOrderReference();
+      }
+      var paymentStatusField = form.querySelector('[name="payment_status"]');
+      if (paymentStatusField && !paymentStatusField.value) {
+        paymentStatusField.value = "Pending payment — do not fulfil until verified in provider dashboard";
+      }
+
       if (status) {
         status.className = "form-status is-visible";
-        status.textContent = "Sending your report request securely…";
+        status.textContent = "Sending your vehicle report request securely…";
       }
       if (submit) {
         submit.disabled = true;
@@ -73,13 +125,37 @@
         });
         var result = await response.json();
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "The enquiry could not be sent.");
+          throw new Error(result.message || "The report request could not be sent.");
         }
+
+        var order = {
+          orderReference: String(payload.order_reference || createOrderReference()),
+          vehicleType: String(payload.vehicle_type || ""),
+          registrationOrVin: String(payload.registration_or_vin || ""),
+          vehicle: String(payload.vehicle || ""),
+          name: String(payload.name || payload["customer-name"] || ""),
+          email: String(payload.email || ""),
+          createdAt: new Date().toISOString()
+        };
+
+        if (checkoutPath) {
+          writePendingOrder(order);
+          redirectToCheckout = isHttpsUrl(paymentConfig.stripePaymentLink) || isHttpsUrl(paymentConfig.paypalPaymentLink);
+        }
+
         if (status) {
           status.className = "form-status is-visible is-success";
-          status.textContent = form.getAttribute("data-success-message") || "Thanks — your message has been sent to Vero Vin.";
+          status.textContent = redirectToCheckout
+            ? "Request received. Opening secure checkout…"
+            : (form.getAttribute("data-success-message") || "Thanks — your vehicle report request has been sent to Vero Vin.");
         }
         form.reset();
+
+        if (redirectToCheckout) {
+          window.setTimeout(function () {
+            window.location.assign(checkoutPath);
+          }, 850);
+        }
       } catch (error) {
         if (status) {
           status.className = "form-status is-visible is-error";
@@ -94,4 +170,79 @@
       }
     });
   });
+
+  var checkoutPage = document.body.classList.contains("page-checkout");
+  if (checkoutPage) {
+    var order = readPendingOrder();
+    var stripeButton = document.getElementById("stripe-pay-button");
+    var paypalButton = document.getElementById("paypal-pay-button");
+    var status = document.getElementById("checkout-status");
+    var configNote = document.getElementById("checkout-config-note");
+    var stripeUrl = String(paymentConfig.stripePaymentLink || "").trim();
+    var paypalUrl = String(paymentConfig.paypalPaymentLink || "").trim();
+    var stripeReady = isHttpsUrl(stripeUrl);
+    var paypalReady = isHttpsUrl(paypalUrl);
+
+    function setValue(id, value) {
+      var node = document.getElementById(id);
+      if (node) node.textContent = value || "Not supplied";
+    }
+
+    if (order) {
+      setValue("checkout-order-ref", order.orderReference);
+      setValue("checkout-vehicle-type", order.vehicleType);
+      setValue("checkout-rego", order.registrationOrVin);
+      setValue("checkout-vehicle", order.vehicle);
+      setValue("checkout-email", order.email);
+      setValue("payment-return-ref", order.orderReference);
+    } else {
+      if (status) {
+        status.className = "checkout-status is-visible is-info";
+        status.textContent = "No saved vehicle request was found in this browser session. Start from the home-page vehicle form so the checkout can be linked to the correct request.";
+      }
+      if (configNote) {
+        configNote.innerHTML = '<strong>Start with your vehicle details.</strong> No report request is attached to this checkout. <a href="index.html">Return to the home page</a> and complete the vehicle form first.';
+      }
+    }
+
+    if (stripeButton) stripeButton.disabled = !(order && stripeReady);
+    if (paypalButton) paypalButton.disabled = !(order && paypalReady);
+
+    if (order && (stripeReady || paypalReady) && configNote) {
+      configNote.hidden = true;
+    } else if (order && !stripeReady && !paypalReady && configNote) {
+      configNote.hidden = false;
+    }
+
+    if (stripeButton) {
+      stripeButton.addEventListener("click", function () {
+        if (!order || !stripeReady) return;
+        try {
+          var target = new URL(stripeUrl);
+          target.searchParams.set("client_reference_id", order.orderReference);
+          window.location.assign(target.toString());
+        } catch (_) {
+          if (status) {
+            status.className = "checkout-status is-visible is-error";
+            status.textContent = "The Stripe checkout link is not valid yet. Please contact Vero Vin.";
+          }
+        }
+      });
+    }
+
+    if (paypalButton) {
+      paypalButton.addEventListener("click", function () {
+        if (!order || !paypalReady) return;
+        window.location.assign(paypalUrl);
+      });
+    }
+  }
+
+  var returnReference = document.getElementById("payment-return-ref");
+  if (returnReference) {
+    var returnOrder = readPendingOrder();
+    if (returnOrder && returnOrder.orderReference) {
+      returnReference.textContent = returnOrder.orderReference;
+    }
+  }
 })();
