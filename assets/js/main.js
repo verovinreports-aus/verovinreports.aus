@@ -295,7 +295,7 @@
         cartAlert.classList.remove("is-warning");
         var alertHeading = cartAlert.querySelector("strong");
         var alertBody = cartAlert.querySelector("span:not(.checkout-alert-check)");
-        if (alertHeading) alertHeading.textContent = "Your PPSR Certified History Check has been added to your order.";
+        if (alertHeading) alertHeading.textContent = "Your Vehicle History Report has been added to your order.";
         if (alertBody) alertBody.textContent = "Review the vehicle and billing details below before placing your order.";
       }
     } else if (cartAlert) {
@@ -329,10 +329,10 @@
         try {
           var expressPayload = {
             access_key: ACCESS_KEY,
-            subject: "Vero Vin PPSR Certified History Check — " + order.orderReference,
+            subject: "Vero Vin Vehicle History Report — " + order.orderReference,
             from_name: "Vero Vin Express Checkout",
             order_reference: order.orderReference,
-            product: "Vero Vin PPSR Certified History Check",
+            product: "Vero Vin Vehicle History Report",
             subtotal: amount + " AUD",
             currency: "AUD",
             registration_or_vin: order.registrationOrVin,
@@ -386,11 +386,11 @@
 
           formData.set("access_key", ACCESS_KEY);
           formData.set("order_reference", currentRef);
-          formData.set("product", "Vero Vin PPSR Certified History Check");
+          formData.set("product", "Vero Vin Vehicle History Report");
           formData.set("subtotal", amount + " AUD");
           formData.set("currency", "AUD");
           formData.set("payment_status", paymentStatus);
-          formData.set("subject", "Vero Vin PPSR Certified History Check — " + currentRef);
+          formData.set("subject", "Vero Vin Vehicle History Report — " + currentRef);
           formData.set("from_name", "Vero Vin Checkout");
 
           var payload = Object.fromEntries(formData.entries());
