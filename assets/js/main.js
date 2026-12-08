@@ -202,10 +202,10 @@
         if (!orderSaved) {
           setButtonBusy(button, false);
           if (button) button.innerHTML = originalLabel;
-          setFormStatus(status, "error", "Your request email was accepted, but this browser blocked checkout storage. Enable site storage before continuing to checkout.");
+          setFormStatus(status, "error", "Your request was received, but we couldn’t continue to checkout. Please try again or contact Vero Vin.");
           return;
         }
-        setFormStatus(status, "success", "Request email accepted. Opening your billing and checkout details…");
+        setFormStatus(status, "success", "Request received. Opening your billing and checkout details…");
         setButtonBusy(button, true, "Opening checkout…");
         window.setTimeout(function () {
           window.location.assign(startForm.getAttribute("data-next-url") || "checkout.html");
@@ -246,9 +246,7 @@
     });
   });
 
-  /* 3. Checkout form:
-     send the full billing/order email even before the merchant link is configured.
-     If Stripe is not configured, never pretend that a payment was taken. */
+  /* 3. Checkout form: submit the full order request and route to secure payment when available. */
   if (document.body.classList.contains("page-checkout")) {
     var order = readOrder();
     var stripeReady = stripeLinkIsReady();
@@ -256,7 +254,6 @@
     var expressButtons = Array.prototype.slice.call(document.querySelectorAll("[data-express-method]"));
     var expressStatus = document.getElementById("express-status");
     var checkoutStatus = document.getElementById("checkout-status");
-    var configNote = null;
     var billingForm = document.getElementById("checkout-billing-form");
     var placeOrderButton = document.getElementById("place-order-button");
     var orderRefField = document.getElementById("billing-order-reference");
