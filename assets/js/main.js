@@ -314,7 +314,7 @@
         }
 
         expressRequestInFlight = true;
-        setButtonBusy(button, true, "Opening…");
+        setButtonBusy(button, true);
         setCheckoutStatus(expressStatus, "info", "Sending your report request and preparing secure checkout…");
         try {
           var expressPayload = {
