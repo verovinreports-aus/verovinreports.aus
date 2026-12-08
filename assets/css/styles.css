@@ -854,6 +854,19 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
 
 
 /* Use the uploaded VeroVin brand asset consistently across all pages. */
+.brand { position: relative; }
+/* Hide the extra baked-in “Vehicle History Reports” strip while preserving the original VeroVin mark. */
+.brand::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  right: 0;
+  bottom: 0;
+  height: 27%;
+  background: #fff;
+  pointer-events: none;
+}
+
 .brand {
   width: auto;
   min-width: 0;
