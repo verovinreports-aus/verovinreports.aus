@@ -75,7 +75,7 @@
       return response.json().then(function (result) {
         if (!response.ok || !result || result.success !== true) {
           var message = result && (result.message || (result.body && result.body.message));
-          throw new Error(message || "Web3Forms did not accept this submission.");
+          throw new Error(message || "The submission was not accepted.");
         }
         return result;
       });
@@ -219,7 +219,7 @@
     });
   }
 
-  /* 2. Contact form: send to Web3Forms and only show success when the API accepts it. */
+  /* 2. Contact form: submit the message and show success only when accepted. */
   document.querySelectorAll("form.js-web3form").forEach(function (form) {
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -305,7 +305,7 @@
 
     /* Merchant setup notes are not shown in the customer-facing checkout. */
 
-    /* Express wallet shortcuts: send a request email before handing off to Stripe. */
+    /* Express wallet shortcuts: send the request before opening secure checkout. */
     var expressRequestInFlight = false;
     expressButtons.forEach(function (button) {
       button.addEventListener("click", async function () {
@@ -338,7 +338,7 @@
             name: order.name,
             email: order.email,
             consent: order.consent || "No",
-            payment_status: "Pending payment — verify with Stripe before fulfilment"
+            payment_status: "Pending payment confirmation"
           };
           await sendWeb3Forms(expressPayload);
           window.location.assign(makeStripeUrl(order, couponInput ? couponInput.value.trim() : ""));
@@ -360,7 +360,7 @@
           if (couponMessage) couponMessage.textContent = "Enter a coupon code first.";
           return;
         }
-        if (couponMessage) couponMessage.textContent = "Code entered. Any discount is applied only if Stripe validates the code and displays the reduced total.";
+        if (couponMessage) couponMessage.textContent = "Code entered. Any discount will be shown in the final total if the code is valid.";
         if (couponInput) couponInput.setAttribute("data-coupon-saved", "true");
       });
     }
@@ -409,7 +409,7 @@
           saveOrder(finalOrder);
 
           if (stripeReady) {
-            setCheckoutStatus(checkoutStatus, "success", "Order details sent. Opening Stripe's secure checkout…");
+            setCheckoutStatus(checkoutStatus, "success", "Order details received. Opening the secure payment page…");
             window.setTimeout(function () {
               try {
                 window.location.assign(makeStripeUrl(finalOrder, couponInput ? couponInput.value.trim() : ""));
