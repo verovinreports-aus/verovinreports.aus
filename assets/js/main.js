@@ -139,8 +139,8 @@
         };
 
         if (checkoutPath) {
-          writePendingOrder(order);
-          redirectToCheckout = isHttpsUrl(paymentConfig.stripePaymentLink) || isHttpsUrl(paymentConfig.paypalPaymentLink);
+          var orderWasSaved = writePendingOrder(order);
+          redirectToCheckout = orderWasSaved && (isHttpsUrl(paymentConfig.stripePaymentLink) || isHttpsUrl(paymentConfig.paypalPaymentLink));
         }
 
         if (status) {
