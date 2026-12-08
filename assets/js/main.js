@@ -243,8 +243,10 @@
       if (orderRefField) orderRefField.value = "";
     }
 
+    var expressRequestInFlight = false;
     expressButtons.forEach(function (button) {
-      button.addEventListener("click", function () {
+      button.addEventListener("click", async function () {
+        if (expressRequestInFlight) return;
         if (!stripeReady) {
           setStatus(expressStatus, "is-error", "Express checkout is not active yet. Vero Vin's Stripe Payment Link must be connected before Google Pay, Apple Pay or Link can take payment.");
           if (configNote) configNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -255,10 +257,42 @@
           return;
         }
         var promo = document.getElementById("checkout-coupon-code");
+        var accessKeyField = document.querySelector('#checkout-billing-form [name="access_key"]');
+        var expressPayload = {
+          access_key: accessKeyField ? accessKeyField.value : "",
+          subject: "Vero Vin PPSR Certified History Check " + order.orderReference + " — express checkout",
+          from_name: "Vero Vin Express Checkout",
+          order_reference: order.orderReference,
+          product: "Vero Vin PPSR Certified History Check",
+          subtotal: "79.00 AUD",
+          currency: "AUD",
+          registration_or_vin: order.registrationOrVin,
+          vehicle_type: order.vehicleType,
+          vehicle: order.vehicle,
+          name: order.name,
+          email: order.email,
+          consent: order.consent || "No",
+          payment_status: "Pending payment — verify in Stripe Dashboard before report fulfilment"
+        };
+        expressRequestInFlight = true;
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        setStatus(expressStatus, "is-info", "Saving the report request and opening Stripe's secure checkout…");
         try {
+          var response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(expressPayload)
+          });
+          var result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.message || "Could not send the report request");
           window.location.assign(makeStripeUrl(order, promo ? promo.value.trim() : ""));
         } catch (_) {
-          setStatus(expressStatus, "is-error", "The Stripe checkout link is invalid. Please contact Vero Vin.");
+          setStatus(expressStatus, "is-error", "We couldn't prepare express checkout. No payment has been taken. Please try again or email verovinreports.organization@gmail.com.");
+        } finally {
+          expressRequestInFlight = false;
+          button.disabled = false;
+          button.removeAttribute("aria-busy");
         }
       });
     });
