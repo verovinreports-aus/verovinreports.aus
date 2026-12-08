@@ -309,3 +309,7 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Keep paired contact fields aligned on wider screens. */
+.contact-form.field-grid { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 620px) { .contact-form.field-grid { grid-template-columns: 1fr; } }
