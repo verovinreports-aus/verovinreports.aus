@@ -214,7 +214,7 @@
         clearOrder();
         setButtonBusy(button, false);
         if (button) button.innerHTML = originalLabel;
-        setFormStatus(status, "error", "We couldn't send the request email. No order was submitted. Please try again or email verovinreports.organization@gmail.com.");
+        setFormStatus(status, "error", "We couldn't submit your report request. Please try again or email verovinreports.organization@gmail.com.");
       }
     });
   }
@@ -346,7 +346,7 @@
           await sendWeb3Forms(expressPayload);
           window.location.assign(makeStripeUrl(order, couponInput ? couponInput.value.trim() : ""));
         } catch (_) {
-          setCheckoutStatus(expressStatus, "error", "We couldn't prepare checkout. No payment was taken. Please retry or email verovinreports.organization@gmail.com.");
+          setCheckoutStatus(expressStatus, "error", "We couldn't prepare your request. Please try again or email verovinreports.organization@gmail.com.");
         } finally {
           expressRequestInFlight = false;
           setButtonBusy(button, false);
@@ -430,7 +430,7 @@
         } catch (_) {
           setButtonBusy(placeOrderButton, false);
           if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
-          setCheckoutStatus(checkoutStatus, "error", "We couldn't send your order details. No payment was taken. Please retry or email verovinreports.organization@gmail.com.");
+          setCheckoutStatus(checkoutStatus, "error", "We couldn't submit your order details. Please try again or email verovinreports.organization@gmail.com.");
         }
       });
     }
