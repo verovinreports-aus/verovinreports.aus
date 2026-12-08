@@ -617,7 +617,6 @@ h1 em, .highlight { color: var(--gold); font-style: normal; }
   border-radius: 5px; font-family: Arial,sans-serif; font-weight: 900; font-size: 14px;
 }
 .stripe-card-icon { color: #635bff; background: #f0efff; }
-.paypal-icon { color: #1767b2; background: #edf6ff; font-style: italic; }
 .checkout-payment-copy { flex: 1; min-width: 0; }
 .checkout-payment-copy strong { display: block; color: #283e54; font-size: 11px; font-weight: 800; }
 .checkout-payment-copy small { display: block; margin-top: 4px; color: #788897; font-size: 9px; line-height: 1.55; }
