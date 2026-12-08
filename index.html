@@ -13,7 +13,6 @@
   <script src="assets/js/main.js" defer></script>
 </head>
 <body class="page-home">
-  <div class="announcement"><span class="status-pip" aria-hidden="true"></span> AUSTRALIAN VEHICLE HISTORY ENQUIRIES</div>
   <header class="site-header">
     <div class="container nav-row">
       <a class="brand" href="index.html" aria-label="Vero Vin home">
@@ -46,6 +45,10 @@
           <p class="eyebrow">AUSTRALIAN VEHICLE HISTORY REPORTS</p>
           <h1>Car history reports.<br>Know before you <em>buy.</em></h1>
           <p class="hero-lead">Vero Vin provides vehicle history reports for Australian car buyers. Enter the vehicle details to request a report and review the recorded information available before you buy.</p>
+          <figure class="hero-vehicle-photo reveal">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1500&q=90" alt="Photograph of a modern car viewed from the front three-quarter angle" fetchpriority="high" decoding="async">
+            <figcaption><span class="photo-live-dot"></span><span><strong>Vehicle history reports</strong><small>Look beyond the first impression</small></span></figcaption>
+          </figure>
           <div class="hero-actions">
             <a class="button-light" href="#vehicle-enquiry">Request a vehicle history report <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="button-outline" href="how-it-works.html" style="color:#fff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)">How it works</a>
@@ -56,17 +59,20 @@
             <span><i class="check-dot">✓</i> No instant-report claims</span>
           </div>
         </div>
-        <form class="hero-form-card js-web3form" id="vehicle-enquiry" method="POST" data-success-message="Thanks — your vehicle history report request has been sent to Vero Vin. The team will confirm the report coverage and next steps.">
+        <form class="hero-form-card js-web3form" id="vehicle-enquiry" method="POST" data-next-url="checkout.html" data-success-message="Thanks — your vehicle history report request has been sent to Vero Vin. The team will confirm the report coverage and next steps.">
           <input type="hidden" name="access_key" value="bb15d753-8df5-476a-82b2-e40008a3857e">
         <input type="hidden" name="subject" value="New vehicle report enquiry - Vero Vin">
         <input type="hidden" name="from_name" value="Vero Vin Website">
+        <input type="hidden" name="order_reference" value="">
+        <input type="hidden" name="payment_status" value="Pending checkout — do not fulfil until payment is verified">
         <input class="bot-field" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="form-topline"><span>Start here</span><span class="form-tag">AUSTRALIA</span></div>
           <h2>Request your car history report.</h2>
           <p class="form-intro">Enter the vehicle details and send your report request to Vero Vin. Report coverage and delivery steps will be confirmed before proceeding.</p>
           <div class="form-grid">
             <div class="field full"><label for="home-rego">Registration or VIN *</label><input id="home-rego" name="registration_or_vin" placeholder="Enter rego or VIN" required maxlength="40" autocomplete="off"></div>
-            <div class="field full"><label for="home-vehicle">Make and model *</label><input id="home-vehicle" name="vehicle" placeholder="e.g. Toyota Corolla 2022" required maxlength="100"></div>
+            <div class="field full"><label for="home-vehicle-type">Vehicle type *</label><select id="home-vehicle-type" name="vehicle_type" required><option value="Car / SUV" selected>Car / SUV</option><option value="Ute / Van">Ute / Van</option><option value="Motorcycle">Motorcycle</option><option value="Truck / Bus">Truck / Bus</option><option value="Trailer / Caravan">Trailer / Caravan</option><option value="Other vehicle">Other vehicle</option></select></div>
+            <div class="field full"><label for="home-vehicle">Vehicle make and model *</label><input id="home-vehicle" name="vehicle" placeholder="e.g. Toyota Corolla 2022" required maxlength="100"></div>
             <div class="field"><label for="home-name">Your name *</label><input id="home-name" name="name" placeholder="Full name" required maxlength="100" autocomplete="name"></div>
             <div class="field"><label for="home-email">Email address *</label><input id="home-email" name="email" type="email" placeholder="you@example.com" required maxlength="160" autocomplete="email"></div>
           </div>
