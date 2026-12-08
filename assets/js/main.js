@@ -195,15 +195,16 @@
         createdAt: new Date().toISOString()
       };
 
-      if (!saveOrder(order)) {
-        setButtonBusy(button, false);
-        if (button) button.innerHTML = originalLabel;
-        setFormStatus(status, "error", "This browser is blocking checkout storage. Please allow site storage, then try again.");
-        return;
-      }
+      var orderSaved = saveOrder(order);
 
       try {
         await sendWeb3Forms(payload);
+        if (!orderSaved) {
+          setButtonBusy(button, false);
+          if (button) button.innerHTML = originalLabel;
+          setFormStatus(status, "error", "Your request email was accepted, but this browser blocked checkout storage. Enable site storage before continuing to checkout.");
+          return;
+        }
         setFormStatus(status, "success", "Request email accepted. Opening your billing and checkout details…");
         setButtonBusy(button, true, "Opening checkout…");
         window.setTimeout(function () {
