@@ -123,6 +123,19 @@
     });
   }
 
+  /* Mark the current navigation item for clearer orientation and keyboard users. */
+  if (nav) {
+    var currentFile = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+    nav.querySelectorAll('a[href]').forEach(function (link) {
+      var destination = (link.getAttribute("href") || "").split("#")[0].split("?")[0].toLowerCase();
+      if (destination && destination === currentFile) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
   /* Current copyright year */
   document.querySelectorAll("[data-year]").forEach(function (node) {
     node.textContent = String(new Date().getFullYear());
