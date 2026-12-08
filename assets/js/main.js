@@ -264,6 +264,12 @@
     var couponInput = document.getElementById("checkout-coupon-code");
     var amount = "79.00";
 
+    /* When a payment session is not available, label the action accurately as a request. */
+    if (!stripeReady && placeOrderButton) {
+      var placeOrderText = placeOrderButton.querySelector("span");
+      if (placeOrderText) placeOrderText.textContent = "Submit report request";
+    }
+
     if (order) {
       setText("checkout-order-ref", order.orderReference);
       if (orderRefField) orderRefField.value = order.orderReference;
