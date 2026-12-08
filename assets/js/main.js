@@ -235,7 +235,7 @@
         var payload = Object.fromEntries(new FormData(form).entries());
         payload.access_key = ACCESS_KEY;
         var result = await sendWeb3Forms(payload);
-        setFormStatus(status, "success", form.getAttribute("data-success-message") || "Thanks — your message has been accepted by Web3Forms.");
+        setFormStatus(status, "success", form.getAttribute("data-success-message") || "Thanks — your message has been received.");
         form.reset();
       } catch (_) {
         setFormStatus(status, "error", "We couldn't send your message. Please try again or email verovinreports.organization@gmail.com.");
@@ -256,7 +256,7 @@
     var expressButtons = Array.prototype.slice.call(document.querySelectorAll("[data-express-method]"));
     var expressStatus = document.getElementById("express-status");
     var checkoutStatus = document.getElementById("checkout-status");
-    var configNote = document.getElementById("checkout-config-note");
+    var configNote = null;
     var billingForm = document.getElementById("checkout-billing-form");
     var placeOrderButton = document.getElementById("place-order-button");
     var orderRefField = document.getElementById("billing-order-reference");
@@ -303,14 +303,7 @@
       if (emptyBody) emptyBody.textContent = "No previous vehicle request was found. Enter the vehicle and billing details below to continue.";
     }
 
-    if (configNote) {
-      if (stripeReady) {
-        configNote.hidden = true;
-      } else {
-        configNote.hidden = false;
-        configNote.innerHTML = "<strong>Secure checkout is not active yet.</strong> Your order request can still be emailed to Vero Vin, but no payment will be taken until the real Stripe Payment Link is configured.";
-      }
-    }
+    /* Merchant setup notes are not shown in the customer-facing checkout. */
 
     /* Express wallet shortcuts: send a request email before handing off to Stripe. */
     var expressRequestInFlight = false;
@@ -318,8 +311,8 @@
       button.addEventListener("click", async function () {
         if (expressRequestInFlight) return;
         if (!stripeReady) {
-          setCheckoutStatus(expressStatus, "error", "Secure wallet checkout is not active yet. No payment has been taken. Vero Vin's Stripe Payment Link must be configured first.");
-          if (configNote) configNote.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+          setCheckoutStatus(expressStatus, "info", "Please complete the billing details below to continue with your report request.");
+          if (billingForm) billingForm.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
           return;
         }
         if (!order || !order.registrationOrVin || !order.email) {
@@ -385,8 +378,8 @@
           var formData = new FormData(billingForm);
           var currentRef = order && order.orderReference ? order.orderReference : createOrderReference();
           var paymentStatus = stripeReady
-            ? "Order received — payment pending with Stripe. Verify before fulfilment."
-            : "Order details received — payment not taken because Stripe is not configured. Do not fulfil.";
+            ? "Order received — awaiting payment confirmation."
+            : "Report request received — payment status to be confirmed before fulfilment.";
 
           formData.set("access_key", ACCESS_KEY);
           formData.set("order_reference", currentRef);
@@ -410,7 +403,7 @@
             consent: String(payload.consent_from_initial_request || "No"),
             amountAUD: amount,
             currency: "AUD",
-            paymentStatus: stripeReady ? "Pending payment" : "Payment not configured — no payment taken",
+            paymentStatus: stripeReady ? "Pending payment confirmation" : "Report request — confirmation needed",
             createdAt: (order && order.createdAt) || new Date().toISOString()
           };
           saveOrder(finalOrder);
@@ -423,13 +416,13 @@
               } catch (_) {
                 setButtonBusy(placeOrderButton, false);
                 if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
-                setCheckoutStatus(checkoutStatus, "error", "Stripe checkout could not be opened. No payment is confirmed; contact Vero Vin for help.");
+                setCheckoutStatus(checkoutStatus, "error", "We could not open the secure checkout. Please try again or contact Vero Vin for help.");
               }
             }, 400);
           } else {
             setButtonBusy(placeOrderButton, false);
             if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
-            setCheckoutStatus(checkoutStatus, "error", "Your order details were emailed to Vero Vin, but payment has NOT been taken. Secure checkout is not active yet.");
+            setCheckoutStatus(checkoutStatus, "success", "Thank you — your report request has been received. Vero Vin will contact you with the next steps.");
           }
         } catch (_) {
           setButtonBusy(placeOrderButton, false);
