@@ -4,7 +4,7 @@ The checkout is built for a static GitHub Pages site and sends customers to Stri
 
 ## Before accepting live payments
 
-1. Confirm that **A$79.00 AUD** is the correct live price for the Vero Vin PPSR Certified History Check. The site currently reflects the A$79 price you requested.
+1. Confirm that **A$79.00 AUD** is the correct live price for the Vero Vin Vehicle History Report. The site currently reflects the A$79 price you requested.
 2. In the Stripe Dashboard for Vero Vin's own merchant account, create a one-time Payment Link for the report with the same **A$79.00 AUD** price.
 3. Enable card payments and enable Apple Pay, Google Pay and Link in the Stripe Dashboard where available. Stripe's hosted checkout will display methods according to merchant settings, customer device, browser and eligibility.
 4. If you want to offer coupon codes, enable promotion codes for the Payment Link. The checkout passes a typed coupon code to Stripe for validation; a discount is not treated as applied until Stripe confirms it and shows the final total.
