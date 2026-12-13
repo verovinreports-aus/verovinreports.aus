@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261213-4">
-  <script src="assets/js/vv-private-ops.js?v=20261213-5" defer></script>
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-1">
+  <script src="assets/js/vv-private-ops.js?v=20261214-1" defer></script>
 </head>
 <body data-employee-target="Hammad">
   <section class="vvo-auth" id="auth-screen">
@@ -100,11 +100,41 @@
         </button>
       </section>
 
-      <section class="vvo-stats" aria-label="Loaded record summary">
-        <article class="vvo-stat"><div class="vvo-stat-top"><span>Entries loaded</span><span class="vvo-stat-icon">▦</span></div><div class="vvo-stat-value" id="stat-total">0</div><div class="vvo-stat-foot">Records currently loaded below</div></article>
-        <article class="vvo-stat"><div class="vvo-stat-top"><span>Awaiting payment</span><span class="vvo-stat-icon">◷</span></div><div class="vvo-stat-value" id="stat-pending">0</div><div class="vvo-stat-foot">Pending status only; verify externally</div></article>
-        <article class="vvo-stat"><div class="vvo-stat-top"><span>Vehicle requests</span><span class="vvo-stat-icon">↗</span></div><div class="vvo-stat-value" id="stat-vehicle">0</div><div class="vvo-stat-foot">Within loaded records</div></article>
-        <article class="vvo-stat"><div class="vvo-stat-top"><span>Contact enquiries</span><span class="vvo-stat-icon">✉</span></div><div class="vvo-stat-value" id="stat-contact">0</div><div class="vvo-stat-foot">Within loaded records</div></article>
+
+      <section class="vvo-finance-grid" aria-label="Employee and company balances">
+        <article class="vvo-finance-card vvo-your-balance">
+          <div class="vvo-finance-top"><span>YOUR BALANCE</span><span class="vvo-finance-icon">↗</span></div>
+          <div class="vvo-finance-main" id="employee-balance-pkr">PKR 0</div>
+          <p>PKR 2,000 for each sale you confirm.</p>
+          <div class="vvo-finance-sub" id="employee-sales-count">0 completed sales for you</div>
+        </article>
+        <article class="vvo-finance-card vvo-company-balance">
+          <div class="vvo-finance-top"><span>COMPANY BALANCE</span><span class="vvo-finance-shared">SHARED COMPANY TOTAL</span></div>
+          <div class="vvo-finance-dual">
+            <div><small>Australian dollars (AUD)</small><strong id="company-balance-aud">A$0.00</strong></div>
+            <div><small>Pakistani rupees (PKR)</small><strong id="company-balance-pkr">PKR 0</strong></div>
+          </div>
+          <p>After 35% withdrawal charges and the seller's PKR 2,000 reward.</p>
+          <div class="vvo-finance-sub"><span id="fx-rate-display">Will retrieve a current rate when a payment is confirmed.</span></div>
+        </article>
+      </section>
+      <p id="finance-status" class="vvo-finance-status" aria-live="polite">Balances are loading securely…</p>
+      <div id="workspace-toast" class="vvo-toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+
+      <section class="vvo-stats" aria-label="Business and payment totals">
+        <article class="vvo-stat"><div class="vvo-stat-top"><span>Total entries</span><span class="vvo-stat-icon">▦</span></div><div class="vvo-stat-value" id="stat-total">0</div><div class="vvo-stat-foot">Active customer entries across both panels</div></article>
+        <article class="vvo-stat"><div class="vvo-stat-top"><span>Payments completed</span><span class="vvo-stat-icon">✓</span></div><div class="vvo-stat-value" id="stat-completed">0</div><div class="vvo-stat-foot">Confirmed sales across the company</div></article>
+        <article class="vvo-stat"><div class="vvo-stat-top"><span>Total gross sales</span><span class="vvo-stat-icon">A$</span></div><div class="vvo-stat-value vvo-stat-currency" id="stat-sales-aud">A$0.00</div><div class="vvo-stat-foot" id="stat-sales-pkr">Gross equivalent: PKR 0</div></article>
+        <article class="vvo-stat"><div class="vvo-stat-top"><span>Awaiting payment</span><span class="vvo-stat-icon">◷</span></div><div class="vvo-stat-value" id="stat-pending">0</div><div class="vvo-stat-foot">Active paid-report entries still pending</div></article>
+      </section>
+      <section class="vvo-panel vvo-sales-panel" aria-label="Your completed sales">
+        <header class="vvo-panel-head">
+          <div><h2>Your completed sales</h2><p>Only the sales confirmed from this employee panel appear here. Company totals above are shared.</p></div>
+          <span class="vvo-live" id="sales-status">Loading sales ledger…</span>
+        </header>
+        <div class="vvo-sales-list" id="sales-ledger"></div>
+        <div class="vvo-more-row"><button class="vvo-more hidden" type="button" id="load-more-sales-button">Load older sales</button></div>
       </section>
 
       <section class="vvo-panel">
@@ -129,7 +159,7 @@
         <div class="vvo-entries" id="entries"></div>
         <div class="vvo-more-row"><button class="vvo-more hidden" type="button" id="load-more-button">Load older entries</button></div>
       </section>
-      <p class="vvo-footer-note">Customer entries are private operational information. Payment is not confirmed by a form submission; confirm with the payment provider before fulfilling a report.</p>
+      <p class="vvo-footer-note">Confirm a sale only after verifying the successful payment in the provider dashboard. Confirmations are recorded once, and deleted customer entries retain any completed financial audit record.</p>
     </main>
   </section>
 </body>
