@@ -110,11 +110,8 @@
   }
 
   function stripeLinkIsReady() {
-    try {
-      var url = new URL(String(paymentConfig.stripePaymentLink || "").trim());
-      return url.protocol === "https:" &&
-        (url.hostname === "stripe.com" || url.hostname.endsWith(".stripe.com"));
-    } catch (_) { return false; }
+    // Whop-only checkout is active at the owner's request. Stripe remains disabled.
+    return false;
   }
 
   function makeStripeUrl(order, promoCode) {
