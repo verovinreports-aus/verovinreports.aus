@@ -313,12 +313,14 @@
     }
   }
 
-  async function fetchCustomerEntries() {
+  async function fetchCustomerEntries(offset) {
     var client = await loadSupabase();
+    var start = Math.max(0, Number(offset) || 0);
     var result = await client.from("vr_customer_entries")
       .select("id,created_at,form_type,order_reference,customer_name,customer_email,customer_phone,registration_or_vin,vehicle_type,vehicle_name,enquiry_type,message,company_name,country,street_address,city,state,postcode,amount_aud,currency,payment_status,details")
       .order("created_at", { ascending: false })
-      .limit(100);
+      .order("id", { ascending: false })
+      .range(start, start + ENTRY_PAGE_SIZE - 1);
     if (result.error) throw result.error;
     return result.data || [];
   }
@@ -390,24 +392,45 @@
       '</article>';
   }
 
-  async function refreshCustomerEntries() {
+  async function refreshCustomerEntries(loadOlder) {
+    if (entriesLoading) return;
     var status = viewNode() && viewNode().querySelector("#vv-optimal-entry-status");
     var list = viewNode() && viewNode().querySelector("#vv-optimal-entry-list");
-    var button = viewNode() && viewNode().querySelector('[data-action="refresh-entries"]');
+    var refreshButton = viewNode() && viewNode().querySelector('[data-action="refresh-entries"]');
+    var olderButton = viewNode() && viewNode().querySelector('[data-action="load-older-entries"]');
     if (!status || !list) return;
-    if (button) button.disabled = true;
-    status.textContent = "Loading customer form entries…";
-    list.innerHTML = "";
+
+    var append = !!loadOlder;
+    if (!append) {
+      entryOffset = 0;
+      list.innerHTML = "";
+    }
+    entriesLoading = true;
+    if (refreshButton) refreshButton.disabled = true;
+    if (olderButton) olderButton.disabled = true;
+    status.textContent = append ? "Loading older entries…" : "Loading customer form entries…";
+
     try {
-      var entries = await fetchCustomerEntries();
-      status.textContent = entries.length
-        ? entries.length + " most recent entr" + (entries.length === 1 ? "y" : "ies") + " shown · Refresh to check for new submissions."
-        : "No customer forms have been submitted yet.";
-      list.innerHTML = entries.map(renderEntryCard).join("");
+      var entries = await fetchCustomerEntries(entryOffset);
+      if (append) list.insertAdjacentHTML("beforeend", entries.map(renderEntryCard).join(""));
+      else list.innerHTML = entries.map(renderEntryCard).join("");
+      entryOffset += entries.length;
+
+      if (entryOffset === 0) {
+        status.textContent = "No customer forms have been submitted yet.";
+      } else if (append && entries.length === 0) {
+        status.textContent = "All available entries have been loaded (" + entryOffset + ").";
+      } else {
+        status.textContent = entryOffset + " customer entr" + (entryOffset === 1 ? "y" : "ies") + " loaded · Newest first.";
+      }
+      if (olderButton) olderButton.hidden = entries.length < ENTRY_PAGE_SIZE;
     } catch (_) {
       status.textContent = "Customer entries could not be loaded. Check the connection and tap Refresh to try again.";
+      if (olderButton) olderButton.hidden = true;
     } finally {
-      if (button) button.disabled = false;
+      entriesLoading = false;
+      if (refreshButton) refreshButton.disabled = false;
+      if (olderButton) olderButton.disabled = false;
     }
   }
 
@@ -419,7 +442,7 @@
       '<p class="vv-optimal-copy">Your private workspace is ready. Customer forms submitted on the website appear below.</p>' +
       '<div class="vv-optimal-workspace-head"><span class="vv-optimal-avatar">' + initial + '</span><span><strong>' + escapeHtml(name) + '</strong><small>Vero Vin team member · Private workspace</small></span><span class="vv-optimal-status">Verified</span></div>' +
       '<div class="vv-optimal-tools"><div class="vv-optimal-tool"><strong>Workspace status</strong><p>Your authenticated session and employee profile are active.</p></div><div class="vv-optimal-tool"><strong>Payment status</strong><p>Requests remain pending until payment is verified with the checkout provider.</p></div></div>' +
-      '<section class="vv-optimal-entry-section"><div class="vv-optimal-entry-toolbar"><div><strong>Customer form entries</strong><small>Newest first · Up to 100 recent submissions</small></div><button type="button" class="vv-optimal-entry-refresh" data-action="refresh-entries">Refresh entries</button></div><p class="vv-optimal-entry-status" id="vv-optimal-entry-status" role="status">Loading customer form entries…</p><div class="vv-optimal-entry-list" id="vv-optimal-entry-list"></div></section>' +
+      '<section class="vv-optimal-entry-section"><div class="vv-optimal-entry-toolbar"><div><strong>Customer form entries</strong><small>Browse all submissions · Newest first</small></div><button type="button" class="vv-optimal-entry-refresh" data-action="refresh-entries">Refresh entries</button></div><p class="vv-optimal-entry-status" id="vv-optimal-entry-status" role="status">Loading customer form entries…</p><div class="vv-optimal-entry-list" id="vv-optimal-entry-list"></div><button type="button" class="vv-optimal-load-older" data-action="load-older-entries" hidden>Load older entries</button></section>' +
       '<div class="vv-optimal-actions"><button type="button" class="vv-optimal-primary" data-action="logout">Sign out securely</button><button type="button" class="vv-optimal-secondary" data-action="close">Close</button></div>' +
       '<p class="vv-optimal-foot">Only authenticated active employee accounts can read customer entries. Never mark a report as paid until the checkout provider confirms payment.</p>';
     await refreshCustomerEntries();
