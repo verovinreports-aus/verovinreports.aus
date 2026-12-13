@@ -13,7 +13,7 @@
     "vehicle_name", "enquiry_type", "message", "order_notes", "billing_first_name",
     "billing_last_name", "company_name", "country", "street_address", "city", "state",
     "postcode", "consent", "terms_accepted", "consent_from_initial_request",
-    "product", "subtotal", "currency", "payment_status", "order_reference"
+    "product", "order_reference"
   ];
 
   function recordCustomerEntry(payload, formType) {
@@ -46,9 +46,9 @@
       city: String(data.city || "").trim().slice(0, 120) || null,
       state: String(data.state || "").trim().slice(0, 120) || null,
       postcode: String(data.postcode || "").trim().slice(0, 24) || null,
-      amount_aud: Number.isFinite(amount) && amount >= 0 ? amount : 79,
+      amount_aud: formType === "contact" ? 0 : 79,
       currency: "AUD",
-      payment_status: String(data.payment_status || "Pending payment confirmation").slice(0, 120),
+      payment_status: formType === "contact" ? "Not applicable" : "Pending payment confirmation",
       details: details
     };
 
