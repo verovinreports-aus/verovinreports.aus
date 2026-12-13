@@ -6,6 +6,81 @@
   var WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
   var ACCESS_KEY = "d540b232-9f0a-4c42-b350-1fbe228ea76a";
 
+  var SUPABASE_URL = "https://nqhlvwjljcgazrygycfn.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQG";
+  var ENTRY_DETAIL_FIELDS = [
+    "name", "email", "phone", "registration_or_vin", "vehicle_type", "vehicle",
+    "vehicle_name", "enquiry_type", "message", "order_notes", "billing_first_name",
+    "billing_last_name", "company_name", "country", "street_address", "city", "state",
+    "postcode", "consent", "terms_accepted", "consent_from_initial_request",
+    "product", "subtotal", "currency", "payment_status", "order_reference"
+  ];
+
+  function recordCustomerEntry(payload, formType) {
+    var data = payload || {};
+    var fullName = String(data.name || [data.billing_first_name, data.billing_last_name].filter(Boolean).join(" ") || "").trim();
+    var amountText = String(data.subtotal || data.amount_aud || "79").replace(",", "");
+    var amountMatch = amountText.match(/\d+(?:\.\d+)?/);
+    var amount = amountMatch ? Number(amountMatch[0]) : 79;
+    var details = {};
+    ENTRY_DETAIL_FIELDS.forEach(function (key) {
+      if (data[key] !== undefined && data[key] !== null && String(data[key]).trim() !== "") {
+        details[key] = String(data[key]).slice(0, key === "message" || key === "order_notes" ? 5000 : 2000);
+      }
+    });
+
+    var row = {
+      form_type: formType,
+      order_reference: String(data.order_reference || "").trim() || null,
+      customer_name: fullName.slice(0, 200),
+      customer_email: String(data.email || "").trim().slice(0, 254),
+      customer_phone: String(data.phone || "").trim().slice(0, 64) || null,
+      registration_or_vin: String(data.registration_or_vin || "").trim().slice(0, 80) || null,
+      vehicle_type: String(data.vehicle_type || "").trim().slice(0, 80) || null,
+      vehicle_name: String(data.vehicle || data.vehicle_name || "").trim().slice(0, 160) || null,
+      enquiry_type: String(data.enquiry_type || "").trim().slice(0, 120) || null,
+      message: String(data.message || data.order_notes || "").trim().slice(0, 5000) || null,
+      company_name: String(data.company_name || "").trim().slice(0, 200) || null,
+      country: String(data.country || "").trim().slice(0, 100) || null,
+      street_address: String(data.street_address || "").trim().slice(0, 250) || null,
+      city: String(data.city || "").trim().slice(0, 120) || null,
+      state: String(data.state || "").trim().slice(0, 120) || null,
+      postcode: String(data.postcode || "").trim().slice(0, 24) || null,
+      amount_aud: Number.isFinite(amount) && amount >= 0 ? amount : 79,
+      currency: "AUD",
+      payment_status: String(data.payment_status || "Pending payment confirmation").slice(0, 120),
+      details: details
+    };
+
+    if (!row.customer_email) return Promise.reject(new Error("Customer email is required."));
+    return fetch(SUPABASE_URL + "/rest/v1/vr_customer_entries", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(row)
+    }).then(function (response) {
+      if (!response.ok) {
+        return response.text().then(function () {
+          throw new Error("The customer entry could not be saved.");
+        });
+      }
+      return true;
+    });
+  }
+
+  function makeWhopUrl() {
+    var destination = String(paymentConfig.whopCheckoutUrl || "https://whop.com/verovinreports/car-history-reports").trim();
+    var target = new URL(destination);
+    if (target.protocol !== "https:" || !(target.hostname === "whop.com" || target.hostname.endsWith(".whop.com"))) {
+      throw new Error("The secure checkout destination is not configured correctly.");
+    }
+    return target.toString();
+  }
+
   function createOrderReference() {
     var token = "";
     try {
@@ -198,7 +273,10 @@
       saveOrder(order); // Best effort: payment can continue even if this browser blocks session storage.
 
       try {
-        await sendWeb3Forms(payload);
+        await Promise.all([
+          recordCustomerEntry(payload, "vehicle_request"),
+          sendWeb3Forms(payload)
+        ]);
         setFormStatus(status, "success", "Request received. Opening Whop so you can complete your A$79.00 payment…");
         setButtonBusy(button, true, "Opening secure payment…");
         window.setTimeout(function () {
@@ -230,8 +308,25 @@
       try {
         var payload = Object.fromEntries(new FormData(form).entries());
         payload.access_key = ACCESS_KEY;
-        var result = await sendWeb3Forms(payload);
+        var contactReference = String(payload.order_reference || "").trim() || createOrderReference();
+        payload.order_reference = contactReference;
+        if (payload.subject) payload.subject = String(payload.subject) + " — " + contactReference;
+        await Promise.all([
+          recordCustomerEntry(payload, "contact"),
+          sendWeb3Forms(payload)
+        ]);
         setFormStatus(status, "success", form.getAttribute("data-success-message") || "Thanks — your message has been received.");
+        var checkoutLink = document.createElement("a");
+        checkoutLink.href = makeWhopUrl();
+        checkoutLink.target = "_blank";
+        checkoutLink.rel = "noopener noreferrer";
+        checkoutLink.textContent = "Continue to vehicle report checkout — A$79.00";
+        checkoutLink.style.display = "inline-block";
+        checkoutLink.style.marginTop = "10px";
+        checkoutLink.style.fontWeight = "700";
+        checkoutLink.style.textDecoration = "underline";
+        status.appendChild(document.createElement("br"));
+        status.appendChild(checkoutLink);
         form.reset();
       } catch (_) {
         setFormStatus(status, "error", "We couldn't send your message. Please try again or email verovinreports.organization@gmail.com.");
@@ -339,7 +434,10 @@
             consent: order.consent || "No",
             payment_status: "Pending payment confirmation"
           };
-          await sendWeb3Forms(expressPayload);
+          await Promise.all([
+            recordCustomerEntry(expressPayload, "express_checkout"),
+            sendWeb3Forms(expressPayload)
+          ]);
           window.location.assign(makeStripeUrl(order, couponInput ? couponInput.value.trim() : ""));
         } catch (_) {
           setCheckoutStatus(expressStatus, "error", "We couldn't prepare your request. Please try again or email verovinreports.organization@gmail.com.");
@@ -390,7 +488,10 @@
           formData.set("from_name", "Vero Vin Checkout");
 
           var payload = Object.fromEntries(formData.entries());
-          await sendWeb3Forms(payload);
+          await Promise.all([
+            recordCustomerEntry(payload, "checkout"),
+            sendWeb3Forms(payload)
+          ]);
 
           var finalOrder = {
             orderReference: currentRef,
@@ -402,27 +503,25 @@
             consent: String(payload.consent_from_initial_request || "No"),
             amountAUD: amount,
             currency: "AUD",
-            paymentStatus: stripeReady ? "Pending payment confirmation" : "Report request — confirmation needed",
+            paymentStatus: "Pending payment confirmation — verify with checkout provider before fulfilment",
             createdAt: (order && order.createdAt) || new Date().toISOString()
           };
           saveOrder(finalOrder);
 
-          if (stripeReady) {
-            setCheckoutStatus(checkoutStatus, "success", "Order details received. Opening the secure payment page…");
-            window.setTimeout(function () {
-              try {
-                window.location.assign(makeStripeUrl(finalOrder, couponInput ? couponInput.value.trim() : ""));
-              } catch (_) {
-                setButtonBusy(placeOrderButton, false);
-                if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
-                setCheckoutStatus(checkoutStatus, "error", "We could not open the secure checkout. Please try again or contact Vero Vin for help.");
-              }
-            }, 400);
-          } else {
-            setButtonBusy(placeOrderButton, false);
-            if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
-            setCheckoutStatus(checkoutStatus, "success", "Thank you — your report request has been received. Vero Vin will contact you with the next steps.");
-          }
+          setCheckoutStatus(checkoutStatus, "success", "Your details have been received. Opening secure checkout…");
+          setButtonBusy(placeOrderButton, true, "Opening secure checkout…");
+          window.setTimeout(function () {
+            try {
+              var destination = stripeReady
+                ? makeStripeUrl(finalOrder, couponInput ? couponInput.value.trim() : "")
+                : makeWhopUrl();
+              window.location.assign(destination);
+            } catch (_) {
+              setButtonBusy(placeOrderButton, false);
+              if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
+              setCheckoutStatus(checkoutStatus, "error", "We could not open the secure checkout. Please try again or contact Vero Vin for help.");
+            }
+          }, 500);
         } catch (_) {
           setButtonBusy(placeOrderButton, false);
           if (placeOrderButton) placeOrderButton.innerHTML = originalLabel;
