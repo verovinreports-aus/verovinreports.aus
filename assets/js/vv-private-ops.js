@@ -99,7 +99,7 @@
   function showAuth() {
     authScreen.classList.remove("hidden");
     appScreen.classList.add("hidden");
-    if (accessInput) { accessInput.value = ""; accessInput.focus(); }
+    if (accessInput) { accessInput.value = ""; }
   }
 
   function showApp(profile) {
@@ -281,6 +281,7 @@
       accessInput.value = "";
       if (auth.error || !auth.data || !auth.data.user) throw new Error("Access code was not accepted. Check it and try again.");
       var profile = await verifyEmployee(auth.data.user);
+      setAuthBusy(false);
       showApp(profile);
       setAuthStatus("", false);
     } catch (error) {
