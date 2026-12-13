@@ -195,20 +195,16 @@
         createdAt: new Date().toISOString()
       };
 
-      var orderSaved = saveOrder(order);
+      saveOrder(order); // Best effort: payment can continue even if this browser blocks session storage.
 
       try {
         await sendWeb3Forms(payload);
-        if (!orderSaved) {
-          setButtonBusy(button, false);
-          if (button) button.innerHTML = originalLabel;
-          setFormStatus(status, "error", "Your request was received, but we couldn’t continue to checkout. Please try again or contact Vero Vin.");
-          return;
-        }
-        setFormStatus(status, "success", "Request received. Opening your billing and checkout details…");
-        setButtonBusy(button, true, "Opening checkout…");
+        setFormStatus(status, "success", "Request received. Opening Whop so you can complete your A$79.00 payment…");
+        setButtonBusy(button, true, "Opening secure payment…");
         window.setTimeout(function () {
-          window.location.assign(startForm.getAttribute("data-next-url") || "checkout.html");
+          var nextUrl = startForm.getAttribute("data-next-url") || "request-received.html";
+          var separator = nextUrl.indexOf("?") === -1 ? "?" : "&";
+          window.location.assign(nextUrl + separator + "ref=" + encodeURIComponent(orderReference));
         }, 450);
       } catch (_) {
         clearOrder();
@@ -433,6 +429,44 @@
           setCheckoutStatus(checkoutStatus, "error", "We couldn't submit your order details. Please try again or email verovinreports.organization@gmail.com.");
         }
       });
+    }
+  }
+
+  /* Request receipt: show confirmation, then automatically open the configured Whop checkout. */
+  var requestReferenceNode = document.getElementById("request-order-ref");
+  if (requestReferenceNode) {
+    var urlParams = new URLSearchParams(window.location.search);
+    var storedRequest = readOrder();
+    var requestRef = urlParams.get("ref") || (storedRequest && storedRequest.orderReference) || "";
+    requestReferenceNode.textContent = requestRef || "Recorded with your request";
+
+    var whopDestination = String(paymentConfig.whopCheckoutUrl || "https://whop.com/verovinreports/car-history-reports").trim();
+    try {
+      var whopTarget = new URL(whopDestination);
+      if (whopTarget.protocol !== "https:" || !(whopTarget.hostname === "whop.com" || whopTarget.hostname.endsWith(".whop.com"))) {
+        throw new Error("Invalid Whop checkout URL");
+      }
+      var whopButton = document.getElementById("whop-pay-now");
+      if (whopButton) whopButton.href = whopTarget.toString();
+
+      var countdownNode = document.getElementById("whop-redirect-countdown");
+      var secondsRemaining = 4;
+      if (countdownNode) countdownNode.textContent = "Redirecting to Whop checkout in " + secondsRemaining + " seconds…";
+      var countdownTimer = window.setInterval(function () {
+        secondsRemaining -= 1;
+        if (countdownNode) {
+          countdownNode.textContent = secondsRemaining > 0
+            ? "Redirecting to Whop checkout in " + secondsRemaining + " seconds…"
+            : "Opening Whop checkout now…";
+        }
+        if (secondsRemaining <= 0) window.clearInterval(countdownTimer);
+      }, 1000);
+      window.setTimeout(function () {
+        window.location.assign(whopTarget.toString());
+      }, 4000);
+    } catch (_) {
+      var fallbackCountdown = document.getElementById("whop-redirect-countdown");
+      if (fallbackCountdown) fallbackCountdown.textContent = "Use the button above to continue to payment.";
     }
   }
 
