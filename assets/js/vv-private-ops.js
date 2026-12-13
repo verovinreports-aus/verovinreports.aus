@@ -49,8 +49,8 @@
     busy = !!value;
     if (loginButton) {
       loginButton.disabled = busy;
-      if (label) loginButton.querySelector("span").textContent = label;
-      else loginButton.querySelector("span").textContent = "Open secure workspace";
+      if (busy) loginButton.textContent = label || "Verifying your access…";
+      else loginButton.innerHTML = 'Open private workspace <span aria-hidden="true">→</span>';
     }
   }
 
@@ -58,7 +58,7 @@
     if (client) return Promise.resolve(client);
     if (window.supabase && window.supabase.createClient) {
       client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "vv-private-" + targetName.toLowerCase() + "-session" }
       });
       return Promise.resolve(client);
     }
@@ -72,7 +72,7 @@
           return;
         }
         client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "vv-private-" + targetName.toLowerCase() + "-session" }
         });
         resolve(client);
       };
