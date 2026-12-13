@@ -16,6 +16,9 @@
   var triggerCard = null;
   var supabaseClient = null;
   var busy = false;
+  var ENTRY_PAGE_SIZE = 50;
+  var entryOffset = 0;
+  var entriesLoading = false;
 
   var styles = [
     ".vv-optimal-trigger{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}",
@@ -58,6 +61,8 @@
     ".vv-optimal-entry-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}",
     ".vv-optimal-entry-toolbar strong{display:block;color:#203b55;font-size:13px;margin-bottom:5px}.vv-optimal-entry-toolbar small{color:#7a8998;font-size:10px;line-height:1.5}",
     ".vv-optimal-entry-refresh{border:1px solid #dce5ef;background:#fff;color:#405a72;border-radius:10px;min-height:38px;padding:9px 12px;font:inherit;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap}",
+    ".vv-optimal-entry-refresh:disabled,.vv-optimal-load-older:disabled{opacity:.55;cursor:wait}",
+    ".vv-optimal-load-older{display:block;width:100%;margin-top:10px;border:1px solid #dce5ef;background:#f8fbff;color:#315a86;border-radius:10px;min-height:42px;padding:10px 12px;font:inherit;font-size:10px;font-weight:900;cursor:pointer}",
     ".vv-optimal-entry-status{margin:8px 0;color:#6d8093;font-size:10px;line-height:1.6}",
     ".vv-optimal-entry-list{display:grid;gap:10px;max-height:440px;overflow:auto;padding-right:2px}",
     ".vv-optimal-entry{padding:14px;border:1px solid #e3eaf2;border-radius:14px;background:linear-gradient(180deg,#fff,#fbfdff);overflow-wrap:anywhere}",
@@ -139,6 +144,7 @@
         if (action === "back") renderSelector();
         if (action === "logout") signOut();
         if (action === "refresh-entries") refreshCustomerEntries();
+        if (action === "load-older-entries") refreshCustomerEntries(true);
       } else if (employeeNode) {
         selectedEmployee = employeeNode.getAttribute("data-employee") || "";
         renderLogin();
