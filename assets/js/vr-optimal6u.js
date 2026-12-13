@@ -1,71 +1,101 @@
 (function () {
   "use strict";
 
-  var STAFF = {
-    Hammad: {
-      salt: "91ae4e2540d54ac00324388679c59ae2",
-      digest: "AyWnglK74gq7CJZQM4rqwnByLYg8HfITCdGYIUYi04k="
-    },
-    Anas: {
-      salt: "6b6ea1171bb9e86233d406abf7932e95",
-      digest: "N8AdKjyOR/YyVT0P/JeVA944dk8YVu3iv3ydst+ELBE="
-    }
+  var SUPABASE_URL = "https://nqhlvwjljcgazrygycfn.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQG";
+  var EMPLOYEES = {
+    Hammad: { email: "verovinhammad@gmail.com" },
+    Anas: { email: "verovinanas@gmail.com" }
   };
-
-  var requiredClicks = 14;
-  var clicks = 0;
-  var lockUntil = 0;
+  var REQUIRED_CLICKS = 14;
+  var clickCount = 0;
   var failedAttempts = 0;
+  var lockUntil = 0;
   var selectedEmployee = "";
   var overlay = null;
   var triggerCard = null;
+  var supabaseClient = null;
+  var busy = false;
 
-  var styleText = [
+  var styles = [
     ".vv-optimal-trigger{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}",
-    ".vv-optimal-trigger:focus-visible{outline:3px solid #2d76e8;outline-offset:5px;border-radius:14px}",
-    ".vv-optimal-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,13,27,.76);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}",
+    ".vv-optimal-trigger:focus-visible{outline:3px solid #3a83f6;outline-offset:5px;border-radius:14px}",
+    ".vv-optimal-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,12,25,.78);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}",
     ".vv-optimal-overlay[hidden]{display:none!important}",
-    ".vv-optimal-dialog{position:relative;width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:24px;box-shadow:0 32px 100px rgba(0,0,0,.35);padding:clamp(24px,5vw,38px);color:#132941;font-family:inherit;animation:vv-optimal-in .22s ease-out}",
-    "@keyframes vv-optimal-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}",
-    ".vv-optimal-close{position:absolute;top:17px;right:17px;width:38px;height:38px;border:1px solid #e2eaf2;border-radius:12px;background:#f7f9fc;color:#486178;font-size:24px;line-height:1;cursor:pointer}",
-    ".vv-optimal-brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;color:#61758a;font-size:10px;letter-spacing:.17em;font-weight:900;text-transform:uppercase}",
-    ".vv-optimal-brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#0a2745,#246fdb);color:#fff;font-size:13px;font-weight:900;letter-spacing:0;box-shadow:0 8px 20px rgba(28,92,181,.2)}",
-    ".vv-optimal-eyebrow{margin:0 0 9px;color:#2469c8;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}",
-    ".vv-optimal-dialog h2{margin:0 42px 10px 0;color:#10263d;font-size:clamp(24px,5vw,32px);line-height:1.15;letter-spacing:-.035em}",
-    ".vv-optimal-copy{margin:0 0 23px;color:#64768a;font-size:13px;line-height:1.7}",
+    ".vv-optimal-dialog{position:relative;width:min(100%,560px);max-height:min(90vh,800px);overflow:auto;background:#fff;border:1px solid rgba(255,255,255,.72);border-radius:26px;box-shadow:0 34px 110px rgba(0,0,0,.4);padding:clamp(24px,5vw,40px);color:#142b43;font-family:inherit;animation:vv-optimal-in .24s ease-out}",
+    "@keyframes vv-optimal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}",
+    ".vv-optimal-close{position:absolute;top:17px;right:17px;width:38px;height:38px;border:1px solid #e3eaf3;border-radius:12px;background:#f7f9fc;color:#486178;font-size:24px;line-height:1;cursor:pointer}",
+    ".vv-optimal-brand{display:flex;align-items:center;gap:11px;margin-bottom:26px;color:#71849a;font-size:10px;letter-spacing:.18em;font-weight:900;text-transform:uppercase}",
+    ".vv-optimal-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#071c33,#246ed7);color:#fff;font-size:13px;font-weight:950;letter-spacing:-.04em;box-shadow:0 9px 24px rgba(28,92,181,.22)}",
+    ".vv-optimal-eyebrow{margin:0 0 9px;color:#246bc9;font-size:10px;font-weight:950;letter-spacing:.18em;text-transform:uppercase}",
+    ".vv-optimal-dialog h2{margin:0 42px 10px 0;color:#10263d;font-size:clamp(25px,5vw,34px);line-height:1.12;letter-spacing:-.045em}",
+    ".vv-optimal-copy{margin:0 0 24px;color:#687c90;font-size:13px;line-height:1.75}",
     ".vv-optimal-employees{display:grid;grid-template-columns:1fr 1fr;gap:12px}",
-    ".vv-optimal-employee{display:flex;align-items:center;gap:12px;min-height:88px;padding:16px;border:1px solid #e2eaf2;border-radius:17px;background:linear-gradient(180deg,#fff,#f8fbff);text-align:left;cursor:pointer;color:#16304a;transition:border-color .18s,transform .18s,box-shadow .18s}",
-    ".vv-optimal-employee:hover{transform:translateY(-2px);border-color:#91b7ec;box-shadow:0 12px 26px rgba(24,72,130,.09)}",
-    ".vv-optimal-avatar{flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#eaf2ff;color:#205eb4;font-size:14px;font-weight:900}",
-    ".vv-optimal-employee strong{display:block;font-size:14px;margin-bottom:4px}.vv-optimal-employee small{display:block;color:#7a8b9d;font-size:10px}",
-    ".vv-optimal-input-label{display:block;margin:0 0 8px;color:#344e66;font-size:11px;font-weight:800}",
-    ".vv-optimal-code{display:block;width:100%;box-sizing:border-box;min-height:50px;padding:13px 14px;border:1px solid #dce5ef;border-radius:13px;background:#fbfdff;color:#10263d;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.06em;outline:none}",
-    ".vv-optimal-code:focus{border-color:#3678da;box-shadow:0 0 0 4px rgba(54,120,218,.12)}",
-    ".vv-optimal-actions{display:flex;gap:10px;align-items:center;margin-top:16px}",
-    ".vv-optimal-primary,.vv-optimal-secondary{min-height:46px;padding:12px 16px;border-radius:12px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}",
+    ".vv-optimal-employee{display:flex;align-items:center;gap:12px;min-height:92px;padding:16px;border:1px solid #e2eaf3;border-radius:17px;background:linear-gradient(180deg,#fff,#f7faff);text-align:left;cursor:pointer;color:#16304a;transition:border-color .18s,transform .18s,box-shadow .18s}",
+    ".vv-optimal-employee:hover{transform:translateY(-2px);border-color:#8fb7ef;box-shadow:0 12px 26px rgba(24,72,130,.1)}",
+    ".vv-optimal-avatar{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#edf4ff,#dceaff);color:#205eb4;font-size:15px;font-weight:950}",
+    ".vv-optimal-employee strong{display:block;font-size:14px;margin-bottom:5px}.vv-optimal-employee small{display:block;color:#7a8b9d;font-size:10px}",
+    ".vv-optimal-label{display:block;margin:0 0 8px;color:#344e66;font-size:11px;font-weight:850}",
+    ".vv-optimal-input{display:block;width:100%;box-sizing:border-box;min-height:51px;padding:14px;border:1px solid #dce5ef;border-radius:13px;background:#fbfdff;color:#10263d;font-family:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}",
+    ".vv-optimal-input:focus{border-color:#3678da;box-shadow:0 0 0 4px rgba(54,120,218,.12)}",
+    ".vv-optimal-field{margin-bottom:16px}",
+    ".vv-optimal-actions{display:flex;gap:10px;align-items:center;margin-top:18px}",
+    ".vv-optimal-primary,.vv-optimal-secondary{min-height:47px;padding:12px 16px;border-radius:12px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}",
     ".vv-optimal-primary{flex:1;border:1px solid #2168d5;background:linear-gradient(135deg,#2d7bf0,#1556c4);color:#fff;box-shadow:0 8px 18px rgba(33,104,213,.19)}",
     ".vv-optimal-primary:disabled{opacity:.6;cursor:wait}",
     ".vv-optimal-secondary{border:1px solid #dce5ef;background:#fff;color:#405a72}",
-    ".vv-optimal-message{display:none;margin:14px 0 0;padding:11px 12px;border-radius:11px;background:#fff1f1;border:1px solid #ffd2d2;color:#9c3434;font-size:11px;line-height:1.6}",
+    ".vv-optimal-message{display:none;margin:14px 0 0;padding:11px 12px;border-radius:11px;background:#fff1f1;border:1px solid #ffd2d2;color:#963333;font-size:11px;line-height:1.6}",
     ".vv-optimal-message.is-visible{display:block}",
-    ".vv-optimal-hint{margin:17px 0 0;color:#8492a1;font-size:10px;line-height:1.6}",
-    ".vv-optimal-workspace-head{display:flex;gap:14px;align-items:center;margin-bottom:22px;padding:16px;border:1px solid #e2eaf2;border-radius:17px;background:linear-gradient(120deg,#f8fbff,#edf5ff)}",
-    ".vv-optimal-workspace-head .vv-optimal-avatar{width:48px;height:48px;flex-basis:48px;font-size:16px}",
+    ".vv-optimal-hint{margin:17px 0 0;color:#8492a1;font-size:10px;line-height:1.65}",
+    ".vv-optimal-workspace-head{display:flex;gap:14px;align-items:center;margin-bottom:22px;padding:17px;border:1px solid #dfeaf7;border-radius:18px;background:linear-gradient(125deg,#f8fbff,#edf5ff)}",
+    ".vv-optimal-workspace-head .vv-optimal-avatar{width:50px;height:50px;flex-basis:50px;font-size:17px}",
     ".vv-optimal-workspace-head strong{display:block;color:#16304a;font-size:15px;margin-bottom:5px}.vv-optimal-workspace-head small{color:#667e95;font-size:11px}",
-    ".vv-optimal-status{margin-left:auto;align-self:flex-start;white-space:nowrap;padding:6px 8px;border-radius:999px;color:#18714e;background:#e5f7ed;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}",
+    ".vv-optimal-status{margin-left:auto;align-self:flex-start;white-space:nowrap;padding:7px 9px;border-radius:999px;color:#18714e;background:#e5f7ed;font-size:9px;font-weight:950;text-transform:uppercase;letter-spacing:.07em}",
     ".vv-optimal-tools{display:grid;grid-template-columns:1fr;gap:10px}",
-    ".vv-optimal-tool{padding:15px;border:1px solid #e5ebf2;border-radius:14px;background:#fff}",
-    ".vv-optimal-tool strong{display:block;color:#203b55;font-size:12px;margin-bottom:5px}.vv-optimal-tool p{margin:0;color:#7a8998;font-size:11px;line-height:1.6}",
+    ".vv-optimal-tool{padding:16px;border:1px solid #e5ebf2;border-radius:15px;background:#fff}",
+    ".vv-optimal-tool strong{display:block;color:#203b55;font-size:12px;margin-bottom:6px}.vv-optimal-tool p{margin:0;color:#7a8998;font-size:11px;line-height:1.7}",
     ".vv-optimal-foot{margin-top:18px;padding-top:14px;border-top:1px solid #edf1f6;color:#8694a3;font-size:10px;line-height:1.6}",
-    "@media(max-width:420px){.vv-optimal-employees{grid-template-columns:1fr}.vv-optimal-employee{min-height:72px}.vv-optimal-dialog{border-radius:20px;padding:24px 19px}.vv-optimal-status{font-size:8px}}",
+    "@media(max-width:420px){.vv-optimal-employees{grid-template-columns:1fr}.vv-optimal-employee{min-height:74px}.vv-optimal-dialog{border-radius:20px;padding:24px 19px}.vv-optimal-status{font-size:8px}}",
     "@media(prefers-reduced-motion:reduce){.vv-optimal-dialog{animation:none}.vv-optimal-employee{transition:none}}"
   ].join("\n");
 
   function addStyles() {
+    if (document.getElementById("vv-optimal6u-style")) return;
     var style = document.createElement("style");
     style.id = "vv-optimal6u-style";
-    style.textContent = styleText;
+    style.textContent = styles;
     document.head.appendChild(style);
+  }
+
+  function loadSupabase() {
+    if (supabaseClient) return Promise.resolve(supabaseClient);
+    if (window.supabase && window.supabase.createClient) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      return Promise.resolve(supabaseClient);
+    }
+    return new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[data-vv-supabase-sdk]');
+      var script = existing || document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      script.async = true;
+      script.setAttribute("data-vv-supabase-sdk", "true");
+      script.onload = function () {
+        if (!window.supabase || !window.supabase.createClient) {
+          reject(new Error("The secure sign-in service could not be loaded. Please refresh and try again."));
+          return;
+        }
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        resolve(supabaseClient);
+      };
+      script.onerror = function () {
+        reject(new Error("Could not connect to the secure sign-in service. Check your connection and try again."));
+      };
+      if (!existing) document.head.appendChild(script);
+    });
   }
 
   function makeOverlay() {
@@ -77,28 +107,24 @@
     document.body.appendChild(overlay);
 
     overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) closePanel();
       var actionNode = event.target.closest("[data-action]");
       var employeeNode = event.target.closest("[data-employee]");
+      if (event.target === overlay) closePanel();
       if (actionNode) {
         var action = actionNode.getAttribute("data-action");
         if (action === "close") closePanel();
         if (action === "back") renderSelector();
-        if (action === "logout") {
-          selectedEmployee = "";
-          failedAttempts = 0;
-          renderSelector();
-        }
+        if (action === "logout") signOut();
       } else if (employeeNode) {
         selectedEmployee = employeeNode.getAttribute("data-employee") || "";
-        renderCodeEntry();
+        renderLogin();
       }
     });
 
     overlay.addEventListener("submit", function (event) {
-      if (event.target && event.target.id === "vv-optimal-code-form") {
+      if (event.target && event.target.id === "vv-optimal-login-form") {
         event.preventDefault();
-        verifyCode();
+        signIn();
       }
     });
 
@@ -108,18 +134,31 @@
     });
   }
 
-  function viewNode() {
-    return overlay.querySelector("#vv-optimal-view");
-  }
+  function viewNode() { return overlay.querySelector("#vv-optimal-view"); }
 
   function showPanel() {
     if (!overlay) makeOverlay();
     overlay.hidden = false;
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    renderSelector();
-    var dialog = overlay.querySelector(".vv-optimal-dialog");
-    if (dialog) dialog.focus();
+    renderLoading("Verifying your employee session…");
+    overlay.querySelector(".vv-optimal-dialog").focus();
+    loadSupabase().then(async function (client) {
+      var result = await client.auth.getSession();
+      var session = result.data && result.data.session;
+      if (session) {
+        var profile = await fetchProfile(session.user.id);
+        if (profile && profile.is_active) {
+          selectedEmployee = profile.display_name;
+          renderWorkspace(profile);
+          return;
+        }
+        await client.auth.signOut();
+      }
+      renderSelector();
+    }).catch(function (error) {
+      renderServiceError(error.message || "Secure sign-in is unavailable right now.");
+    });
   }
 
   function closePanel() {
@@ -127,7 +166,7 @@
     overlay.hidden = true;
     overlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    clicks = 0;
+    clickCount = 0;
     if (triggerCard) triggerCard.focus();
   }
 
@@ -136,104 +175,130 @@
       return el.offsetParent !== null;
     });
     if (!elements.length) return;
-    var first = elements[0];
-    var last = elements[elements.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+    if (event.shiftKey && document.activeElement === elements[0]) {
+      event.preventDefault(); elements[elements.length - 1].focus();
+    } else if (!event.shiftKey && document.activeElement === elements[elements.length - 1]) {
+      event.preventDefault(); elements[0].focus();
     }
+  }
+
+  function renderBrand() {
+    return '<div class="vv-optimal-brand"><span class="vv-optimal-mark">VV</span><span>VERO VIN / PRIVATE TEAM</span></div>';
+  }
+
+  function renderLoading(message) {
+    if (!viewNode()) return;
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Secure workspace</p><h2 id="vv-optimal-title">One moment.</h2><p class="vv-optimal-copy">' + escapeHtml(message) + '</p>';
   }
 
   function renderSelector() {
-    viewNode().innerHTML = '<div class="vv-optimal-brand"><span class="vv-optimal-brand-mark">VV</span><span>VERO VIN / TEAM ACCESS</span></div><p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Choose your workspace.</h2><p class="vv-optimal-copy">Select your assigned profile to continue to the employee access check.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Employee workspace</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Employee workspace</small></span></button></div><p class="vv-optimal-hint">This entry screen is not linked to customer or payment records.</p>';
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Welcome to your workspace.</h2><p class="vv-optimal-copy">Choose your assigned employee profile. Supabase will verify your password and workspace access.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Private employee access</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Private employee access</small></span></button></div><p class="vv-optimal-hint">Your password is sent directly to Supabase Auth and is never saved in this website's code.</p>';
   }
 
-  function renderCodeEntry() {
-    var initials = selectedEmployee.charAt(0).toUpperCase();
-    viewNode().innerHTML = '<div class="vv-optimal-brand"><span class="vv-optimal-brand-mark">VV</span><span>VERO VIN / TEAM ACCESS</span></div><p class="vv-optimal-eyebrow">Identity check</p><h2 id="vv-optimal-title">' + selectedEmployee + ', enter your access code.</h2><p class="vv-optimal-copy">Use the private code assigned to your employee profile. Access attempts are limited on this browser.</p><form id="vv-optimal-code-form"><label class="vv-optimal-input-label" for="vv-optimal-code">Access code</label><input id="vv-optimal-code" class="vv-optimal-code" type="password" inputmode="text" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Enter your access code" required><div class="vv-optimal-actions"><button type="button" class="vv-optimal-secondary" data-action="back">Back</button><button type="submit" class="vv-optimal-primary" id="vv-optimal-unlock">Unlock workspace</button></div><p class="vv-optimal-message" id="vv-optimal-error" role="alert"></p></form><p class="vv-optimal-hint">Keep your employee code private. Do not share it with customers or other team members.</p>';
-    var input = viewNode().querySelector("#vv-optimal-code");
+  function renderLogin(message) {
+    var person = EMPLOYEES[selectedEmployee];
+    if (!person) { renderSelector(); return; }
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Identity verification</p><h2 id="vv-optimal-title">Good to see you, ' + escapeHtml(selectedEmployee) + '.</h2><p class="vv-optimal-copy">Sign in with the password for your own Vero Vin employee account.</p><form id="vv-optimal-login-form"><div class="vv-optimal-field"><label class="vv-optimal-label" for="vv-optimal-email">Employee account</label><input id="vv-optimal-email" class="vv-optimal-input" type="email" value="' + escapeHtml(person.email) + '" readonly autocomplete="username"></div><div class="vv-optimal-field"><label class="vv-optimal-label" for="vv-optimal-password">Password</label><input id="vv-optimal-password" class="vv-optimal-input" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-secondary" data-action="back">Back</button><button type="submit" class="vv-optimal-primary" id="vv-optimal-signin">Sign in securely</button></div><p class="vv-optimal-message' + (message ? ' is-visible' : '') + '" id="vv-optimal-error" role="alert">' + (message ? escapeHtml(message) : '') + '</p></form><p class="vv-optimal-hint">Protected by Supabase Authentication and your employee-specific profile permissions.</p>';
+    var input = viewNode().querySelector("#vv-optimal-password");
     if (input) input.focus();
   }
 
-  function bytesToBase64(bytes) {
-    var binary = "";
-    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary);
+  async function fetchProfile(userId) {
+    var client = await loadSupabase();
+    var result = await client.from("vr_staff_profiles")
+      .select("user_id,display_name,role,is_active")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (result.error) throw result.error;
+    return result.data;
   }
 
-  async function deriveDigest(code, saltHex) {
-    var bytes = new Uint8Array(saltHex.match(/.{2}/g).map(function (pair) {
-      return parseInt(pair, 16);
-    }));
-    var encoder = new TextEncoder();
-    var material = await crypto.subtle.importKey("raw", encoder.encode(code), "PBKDF2", false, ["deriveBits"]);
-    var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: bytes, iterations: 150000, hash: "SHA-256" }, material, 256);
-    return bytesToBase64(new Uint8Array(bits));
-  }
-
-  async function verifyCode() {
-    var input = viewNode().querySelector("#vv-optimal-code");
-    var button = viewNode().querySelector("#vv-optimal-unlock");
+  async function signIn() {
+    if (busy) return;
+    var person = EMPLOYEES[selectedEmployee];
+    var passwordInput = viewNode().querySelector("#vv-optimal-password");
+    var button = viewNode().querySelector("#vv-optimal-signin");
     var error = viewNode().querySelector("#vv-optimal-error");
-    if (!input || !button || !error) return;
+    if (!person || !passwordInput || !button || !error) return;
 
     var now = Date.now();
     if (now < lockUntil) {
-      error.textContent = "Too many attempts. Please wait " + Math.ceil((lockUntil - now) / 1000) + " seconds before trying again.";
-      error.classList.add("is-visible");
+      renderLogin("Too many attempts in this browser. Please wait " + Math.ceil((lockUntil - now) / 1000) + " seconds.");
       return;
     }
+    var password = passwordInput.value;
+    if (!password) { renderLogin("Enter your password to continue."); return; }
 
-    var entered = input.value.trim().toUpperCase();
-    if (!entered) {
-      error.textContent = "Enter your employee access code to continue.";
-      error.classList.add("is-visible");
-      input.focus();
-      return;
-    }
-
+    busy = true;
     button.disabled = true;
-    button.textContent = "Checking code…";
+    button.textContent = "Verifying…";
     error.classList.remove("is-visible");
 
     try {
-      var staff = STAFF[selectedEmployee];
-      if (!staff || !window.crypto || !crypto.subtle) throw new Error("This browser cannot check the access code. Please open this page over HTTPS.");
-      var digest = await deriveDigest(entered, staff.salt);
-      var matches = digest === staff.digest;
-      if (matches) {
-        failedAttempts = 0;
-        renderWorkspace();
-      } else {
+      var client = await loadSupabase();
+      var authResult = await client.auth.signInWithPassword({ email: person.email, password: password });
+      password = "";
+      passwordInput.value = "";
+      if (authResult.error || !authResult.data || !authResult.data.user) {
         failedAttempts += 1;
         if (failedAttempts >= 5) {
-          lockUntil = Date.now() + 30000;
+          lockUntil = Date.now() + 60000;
           failedAttempts = 0;
-          error.textContent = "Access is temporarily paused after several unsuccessful attempts. Try again in 30 seconds.";
+          renderLogin("Several sign-in attempts failed. Please wait one minute and try again.");
         } else {
-          error.textContent = "That code wasn't recognised for this profile. Check the code and try again.";
+          renderLogin("Sign-in was not accepted. Check your employee password and try again.");
         }
-        error.classList.add("is-visible");
-        input.value = "";
-        input.focus();
-        button.disabled = false;
-        button.textContent = "Unlock workspace";
+        return;
       }
-    } catch (err) {
-      error.textContent = err && err.message ? err.message : "We couldn't verify that code in this browser.";
-      error.classList.add("is-visible");
-      button.disabled = false;
-      button.textContent = "Unlock workspace";
+
+      var profile = await fetchProfile(authResult.data.user.id);
+      if (!profile || !profile.is_active || profile.display_name !== selectedEmployee || profile.role !== "employee") {
+        await client.auth.signOut();
+        renderLogin("This account is not authorised for the selected employee workspace. Contact your administrator.");
+        return;
+      }
+
+      failedAttempts = 0;
+      renderWorkspace(profile);
+    } catch (_) {
+      renderLogin("We couldn't verify your account right now. Please try again shortly.");
+    } finally {
+      busy = false;
     }
   }
 
-  function renderWorkspace() {
-    var name = selectedEmployee;
+  async function signOut() {
+    if (busy) return;
+    busy = true;
+    renderLoading("Signing you out securely…");
+    try {
+      var client = await loadSupabase();
+      await client.auth.signOut();
+      selectedEmployee = "";
+      renderSelector();
+    } catch (_) {
+      renderServiceError("Sign-out could not be confirmed. Please refresh the page and try again.");
+    } finally {
+      busy = false;
+    }
+  }
+
+  function renderWorkspace(profile) {
+    var name = profile.display_name;
     var initial = name.charAt(0).toUpperCase();
-    viewNode().innerHTML = '<div class="vv-optimal-brand"><span class="vv-optimal-brand-mark">VV</span><span>VERO VIN / EMPLOYEE SPACE</span></div><p class="vv-optimal-eyebrow">Access granted</p><h2 id="vv-optimal-title">Welcome back, ' + name + '.</h2><p class="vv-optimal-copy">Your employee workspace is open. This entry currently provides a private landing page; live tasks, customer records and report operations have not been connected.</p><div class="vv-optimal-workspace-head"><span class="vv-optimal-avatar">' + initial + '</span><span><strong>' + name + '</strong><small>Vero Vin team member</small></span><span class="vv-optimal-status">Unlocked</span></div><div class="vv-optimal-tools"><div class="vv-optimal-tool"><strong>Work overview</strong><p>Your employee entry was verified in this browser. No work items are loaded here yet.</p></div><div class="vv-optimal-tool"><strong>Report requests</strong><p>Customer report data is not displayed in this panel.</p></div><div class="vv-optimal-tool"><strong>Team updates</strong><p>Team notices and task management can be connected when the staff workspace backend is configured.</p></div></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-primary" data-action="logout">Sign out</button><button type="button" class="vv-optimal-secondary" data-action="close">Close</button></div><p class="vv-optimal-foot">Access landing page only. Do not use this prototype to store confidential customer or payment information.</p>';
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Authenticated employee</p><h2 id="vv-optimal-title">Welcome back, ' + escapeHtml(name) + '.</h2><p class="vv-optimal-copy">Your Supabase account and employee profile have both been verified.</p><div class="vv-optimal-workspace-head"><span class="vv-optimal-avatar">' + initial + '</span><span><strong>' + escapeHtml(name) + '</strong><small>Vero Vin team member · Private workspace</small></span><span class="vv-optimal-status">Verified</span></div><div class="vv-optimal-tools"><div class="vv-optimal-tool"><strong>Workspace status</strong><p>Your authenticated session is active and your employee profile is authorised.</p></div><div class="vv-optimal-tool"><strong>Report operations</strong><p>Customer report records and operational tasks are not connected to this workspace yet.</p></div><div class="vv-optimal-tool"><strong>Private access</strong><p>Profile reads are protected by Supabase Row Level Security. Only your own employee profile is returned.</p></div></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-primary" data-action="logout">Sign out securely</button><button type="button" class="vv-optimal-secondary" data-action="close">Close</button></div><p class="vv-optimal-foot">Employee access is authenticated by Supabase. Operational data will only appear after its own permissions and workflows are configured.</p>';
+  }
+
+  function renderServiceError(message) {
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Connection notice</p><h2 id="vv-optimal-title">Workspace temporarily unavailable.</h2><p class="vv-optimal-copy">' + escapeHtml(message) + '</p><div class="vv-optimal-actions"><button type="button" class="vv-optimal-secondary" data-action="close">Close</button><button type="button" class="vv-optimal-primary" data-action="retry">Try again</button></div>';
+    var retry = viewNode().querySelector('[data-action="retry"]');
+    if (retry) retry.addEventListener("click", showPanel);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
   }
 
   function activate() {
@@ -249,30 +314,24 @@
     triggerCard.setAttribute("role", "button");
     triggerCard.setAttribute("aria-label", "Make your own call");
     triggerCard.setAttribute("aria-keyshortcuts", "Enter Space");
-
-    triggerCard.addEventListener("click", function (event) {
+    triggerCard.addEventListener("click", function () {
       if (overlay && !overlay.hidden) return;
-      clicks += 1;
-      if (clicks >= requiredClicks) {
-        clicks = 0;
+      clickCount += 1;
+      if (clickCount >= REQUIRED_CLICKS) {
+        clickCount = 0;
         showPanel();
       }
     });
-
     triggerCard.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         triggerCard.click();
       }
     });
-
     addStyles();
     makeOverlay();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", activate);
-  } else {
-    activate();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", activate);
+  else activate();
 })();
