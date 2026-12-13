@@ -192,13 +192,13 @@
   }
 
   function renderSelector() {
-    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Welcome to your workspace.</h2><p class="vv-optimal-copy">Choose your assigned employee profile. Supabase will verify your password and workspace access.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Private employee access</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Private employee access</small></span></button></div><p class="vv-optimal-hint">Your password is sent directly to Supabase Auth and is never saved in the website source.</p>';
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Welcome to your workspace.</h2><p class="vv-optimal-copy">Choose your assigned employee profile. Supabase will verify your access code and workspace access.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Private employee access</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Private employee access</small></span></button></div><p class="vv-optimal-hint">Your access code is sent directly to Supabase Auth and is never saved in the website source.</p>';
   }
 
   function renderLogin(message) {
     var person = EMPLOYEES[selectedEmployee];
     if (!person) { renderSelector(); return; }
-    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Identity verification</p><h2 id="vv-optimal-title">Good to see you, ' + escapeHtml(selectedEmployee) + '.</h2><p class="vv-optimal-copy">Sign in with the password for your own Vero Vin employee account.</p><form id="vv-optimal-login-form"><div class="vv-optimal-field"><label class="vv-optimal-label" for="vv-optimal-email">Employee account</label><input id="vv-optimal-email" class="vv-optimal-input" type="email" value="' + escapeHtml(person.email) + '" readonly autocomplete="username"></div><div class="vv-optimal-field"><label class="vv-optimal-label" for="vv-optimal-password">Password</label><input id="vv-optimal-password" class="vv-optimal-input" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-secondary" data-action="back">Back</button><button type="submit" class="vv-optimal-primary" id="vv-optimal-signin">Sign in securely</button></div><p class="vv-optimal-message' + (message ? ' is-visible' : '') + '" id="vv-optimal-error" role="alert">' + (message ? escapeHtml(message) : '') + '</p></form><p class="vv-optimal-hint">Protected by Supabase Authentication and your employee-specific profile permissions.</p>';
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Identity verification</p><h2 id="vv-optimal-title">Good to see you, ' + escapeHtml(selectedEmployee) + '.</h2><p class="vv-optimal-copy">Enter the access code for your own Vero Vin employee account.</p><form id="vv-optimal-login-form"><div class="vv-optimal-field"><label class="vv-optimal-label" for="vv-optimal-password">Access code</label><input id="vv-optimal-password" class="vv-optimal-input" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your access code" required></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-secondary" data-action="back">Back</button><button type="submit" class="vv-optimal-primary" id="vv-optimal-signin">Sign in securely</button></div><p class="vv-optimal-message' + (message ? ' is-visible' : '') + '" id="vv-optimal-error" role="alert">' + (message ? escapeHtml(message) : '') + '</p></form><p class="vv-optimal-hint">Protected by Supabase Authentication and your employee-specific profile permissions.</p>';
     var input = viewNode().querySelector("#vv-optimal-password");
     if (input) input.focus();
   }
@@ -227,7 +227,7 @@
       return;
     }
     var password = passwordInput.value;
-    if (!password) { renderLogin("Enter your password to continue."); return; }
+    if (!password) { renderLogin("Enter your access code to continue."); return; }
 
     busy = true;
     button.disabled = true;
@@ -246,7 +246,7 @@
           failedAttempts = 0;
           renderLogin("Several sign-in attempts failed. Please wait one minute and try again.");
         } else {
-          renderLogin("Sign-in was not accepted. Check your employee password and try again.");
+          renderLogin("Sign-in was not accepted. Check your access code and try again.");
         }
         return;
       }
