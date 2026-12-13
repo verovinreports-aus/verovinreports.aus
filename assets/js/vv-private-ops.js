@@ -381,7 +381,7 @@
       return '<article class="vvo-sale-row">' +
         '<div class="vvo-sale-head"><div><span class="vvo-sale-badge">Completed sale</span><h3>' + escapeHtml(reference) + '</h3><p>' + escapeHtml(sale.customer_name || "Customer") + ' · ' + escapeHtml(formatDate(sale.confirmed_at)) + '</p></div><div class="vvo-sale-gross"><small>Gross sale</small><strong>' + escapeHtml(formatAud(sale.gross_aud)) + '</strong><span>' + escapeHtml(formatPkr(sale.gross_pkr)) + '</span></div></div>' +
         '<div class="vvo-sale-metrics">' +
-          '<div><span>35% withdrawal charge</span><strong>' + escapeHtml(formatAud(sale.withdrawal_fee_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.withdrawal_fee_pkr)) + '</small></div>' +
+          '<div><span>30% withdrawal charge</span><strong>' + escapeHtml(formatAud(sale.withdrawal_fee_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.withdrawal_fee_pkr)) + '</small></div>' +
           '<div><span>Your commission</span><strong>' + escapeHtml(formatPkr(sale.employee_reward_pkr)) + '</strong><small>Fixed reward per completed sale</small></div>' +
           '<div><span>Company net balance</span><strong>' + escapeHtml(formatAud(sale.company_net_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.company_net_pkr)) + '</small></div>' +
         '</div>' +
@@ -489,7 +489,7 @@
       return;
     }
     var approved = window.confirm(
-      "Confirm only after you have checked the matching successful payment in Whop or the payment provider. This records the sale once, deducts 35% withdrawal charges, credits PKR 2,000 to your balance and adds the remainder to the company balance. Continue?"
+      "Confirm only after you have checked the matching successful payment in Whop or the payment provider. This records the sale once, deducts 30% withdrawal charges, credits PKR 2,000 to your balance and adds the remainder to the company balance. Continue?"
     );
     if (!approved) return;
 
@@ -596,8 +596,14 @@
     }
   });
 
-  refreshButton.addEventListener("click", async function () {
-    await Promise.all([loadEntries(false), loadFinance(), refreshReferenceRate()]);
+  refreshButton.addEventListener("click", function () {
+    if (refreshButton.classList.contains("is-refreshing")) return;
+    refreshButton.classList.add("is-refreshing");
+    refreshButton.disabled = true;
+    text(entriesStatus, "Reloading the workspace and refreshing all records…");
+    window.setTimeout(function () {
+      window.location.reload();
+    }, 120);
   });
   loadMoreButton.addEventListener("click", function () { loadEntries(true); });
   if (loadMoreSalesButton) loadMoreSalesButton.addEventListener("click", function () { loadSales(true); });
