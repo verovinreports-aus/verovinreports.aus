@@ -102,13 +102,13 @@
     if (accessInput) { accessInput.value = ""; }
   }
 
-  function showApp(profile) {
+  async function showApp(profile) {
     authScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
     employeeLabelNodes.forEach(function (node) { text(node, profile.display_name); });
     employeeInitialNodes.forEach(function (node) { text(node, profile.display_name.charAt(0).toUpperCase()); });
     text(document.getElementById("workspace-welcome"), "Welcome back, " + profile.display_name + ".");
-    if (!loadedOnce) loadEntries(false);
+    if (!loadedOnce) await loadEntries(false);
   }
 
   function formatDate(value) {
@@ -282,7 +282,7 @@
       if (auth.error || !auth.data || !auth.data.user) throw new Error("Access code was not accepted. Check it and try again.");
       var profile = await verifyEmployee(auth.data.user);
       setAuthBusy(false);
-      showApp(profile);
+      await showApp(profile);
       setAuthStatus("", false);
     } catch (error) {
       setAuthStatus(error && error.message ? error.message : "We could not verify your account. Try again shortly.", true);
@@ -308,7 +308,7 @@
       var current = session && session.data && session.data.session;
       if (current) {
         var profile = await verifyEmployee(current.user);
-        showApp(profile);
+        await showApp(profile);
         return;
       }
     } catch (_) {
