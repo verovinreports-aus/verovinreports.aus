@@ -138,6 +138,7 @@
         if (action === "close") closePanel();
         if (action === "back") renderSelector();
         if (action === "logout") signOut();
+        if (action === "refresh-entries") refreshCustomerEntries();
       } else if (employeeNode) {
         selectedEmployee = employeeNode.getAttribute("data-employee") || "";
         renderLogin();
@@ -173,7 +174,7 @@
         var profile = await fetchProfile(session.user.id);
         if (profile && profile.is_active) {
           selectedEmployee = profile.display_name;
-          renderWorkspace(profile);
+          await renderWorkspace(profile);
           return;
         }
         await client.auth.signOut();
@@ -282,7 +283,7 @@
       }
 
       failedAttempts = 0;
-      renderWorkspace(profile);
+      await renderWorkspace(profile);
     } catch (_) {
       renderLogin("We couldn't verify your account right now. Please try again shortly.");
     } finally {
