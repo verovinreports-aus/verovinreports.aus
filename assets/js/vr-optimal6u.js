@@ -192,7 +192,7 @@
   }
 
   function renderSelector() {
-    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Welcome to your workspace.</h2><p class="vv-optimal-copy">Choose your assigned employee profile. Supabase will verify your password and workspace access.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Private employee access</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Private employee access</small></span></button></div><p class="vv-optimal-hint">Your password is sent directly to Supabase Auth and is never saved in this website's code.</p>';
+    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Employee sign-in</p><h2 id="vv-optimal-title">Welcome to your workspace.</h2><p class="vv-optimal-copy">Choose your assigned employee profile. Supabase will verify your password and workspace access.</p><div class="vv-optimal-employees"><button class="vv-optimal-employee" type="button" data-employee="Hammad"><span class="vv-optimal-avatar">H</span><span><strong>Hammad</strong><small>Private employee access</small></span></button><button class="vv-optimal-employee" type="button" data-employee="Anas"><span class="vv-optimal-avatar">A</span><span><strong>Anas</strong><small>Private employee access</small></span></button></div><p class="vv-optimal-hint">Your password is sent directly to Supabase Auth and is never saved in the website source.</p>';
   }
 
   function renderLogin(message) {
