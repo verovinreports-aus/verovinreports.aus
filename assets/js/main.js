@@ -4,7 +4,7 @@
   document.documentElement.classList.add("js");
   var paymentConfig = window.VERO_VIN_PAYMENTS || {};
   var WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-  var ACCESS_KEY = "bb15d753-8df5-476a-82b2-e40008a3857e";
+  var ACCESS_KEY = "d540b232-9f0a-4c42-b350-1fbe228ea76a";
 
   function createOrderReference() {
     var token = "";
