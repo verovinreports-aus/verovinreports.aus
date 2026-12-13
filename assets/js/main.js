@@ -351,7 +351,7 @@
     /* When a payment session is not available, label the action accurately as a request. */
     if (!stripeReady && placeOrderButton) {
       var placeOrderText = placeOrderButton.querySelector("span");
-      if (placeOrderText) placeOrderText.textContent = "Submit report request";
+      if (placeOrderText) placeOrderText.textContent = "Continue to Whop checkout";
     }
 
     if (order) {
