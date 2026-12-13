@@ -15,3 +15,180 @@
 @media(max-width:760px){.vvo-auth{grid-template-columns:1fr}.vvo-hero{display:none}.vvo-auth-main{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:23px 18px 30px;background:radial-gradient(circle at 0 0,#e9f1ff,transparent 35%),#f7f9fc}.vvo-auth-card{margin:auto}.vvo-mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:31px;color:var(--ink);text-decoration:none}.vvo-mobile-brand img{width:44px;height:44px;object-fit:contain;padding:3px;border:1px solid #e4eaf1;border-radius:12px;background:white}.vvo-mobile-brand strong{display:block;font-family:Manrope,"DM Sans",sans-serif;font-size:10px;letter-spacing:.16em}.vvo-mobile-brand small{display:block;margin-top:4px;color:#8190a3;font-size:8px}.vvo-auth-card h2{font-size:34px}.vvo-intro{font-size:12px}.vvo-app{display:block}.vvo-sidebar{position:sticky;z-index:20;top:0;height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px}.vvo-sidebar .vvo-brand{gap:8px;padding:0;border:0}.vvo-sidebar .vvo-brand img{width:37px;height:37px;border-radius:10px}.vvo-sidebar .vvo-brand strong{font-size:8px}.vvo-sidebar .vvo-brand small{font-size:7px}.vvo-nav-label,.vvo-nav-link,.vvo-sidebar-spacer{display:none}.vvo-sidebar-employee{gap:7px;padding:0;border:0}.vvo-sidebar-employee .vvo-avatar{width:32px;height:32px;flex-basis:32px;border-radius:9px}.vvo-sidebar-employee strong{font-size:9px}.vvo-sidebar-employee small{font-size:7px}.vvo-logout{width:31px;height:31px}.vvo-content{padding:0 13px 27px}.vvo-topbar{min-height:52px}.vvo-crumb{font-size:9px}.vvo-live{padding:7px 8px;font-size:8px}.vvo-mini-avatar{width:30px;height:30px}.vvo-heading{align-items:flex-start;padding:22px 0 16px}.vvo-heading h1{font-size:28px}.vvo-heading p{font-size:10px}.vvo-refresh{min-height:37px;padding:0 10px;font-size:9px}.vvo-stats{gap:9px;margin-bottom:15px}.vvo-stat{padding:13px;border-radius:13px}.vvo-stat-value{font-size:25px}.vvo-stat-top{font-size:8px}.vvo-stat-icon{width:29px;height:29px}.vvo-panel-head{padding:16px}.vvo-panel-head h2{font-size:13px}.vvo-controls{flex-wrap:wrap;padding:11px;gap:7px}.vvo-search-wrap{flex-basis:100%}.vvo-filter{flex:1;max-width:none}.vvo-entries{padding:9px;gap:9px}.vvo-entry{padding:13px}.vvo-panel-head p{font-size:8px}}
 @media(max-width:390px){.vvo-heading{display:block}.vvo-heading .vvo-refresh{margin-top:12px}.vvo-entry-fields,.vvo-details-grid{grid-template-columns:1fr}.vvo-stat{padding:11px}.vvo-stat-value{font-size:23px}.vvo-auth-card h2{font-size:31px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* VERO VIN PRIVATE WORKSPACE — premium visual finish */
+:root{
+  --ink:#152a43;
+  --muted:#73849a;
+  --line:#e1e8f1;
+  --canvas:#f3f6fb;
+  --paper:#ffffff;
+  --navy:#08162d;
+  --blue:#276ce8;
+  --blue-dark:#164db5;
+  --green:#167856;
+}
+html,body{background:#f3f6fb}
+body{background:radial-gradient(ellipse at 82% 0%,rgba(218,231,252,.45),transparent 37%),#f3f6fb}
+.vvo-auth{background:#fff}
+.vvo-hero{
+  background:
+    radial-gradient(ellipse at 14% 6%,rgba(76,133,241,.28),transparent 31%),
+    radial-gradient(ellipse at 100% 79%,rgba(48,102,195,.28),transparent 37%),
+    linear-gradient(150deg,#061227 0%,#0b2140 52%,#0b1930 100%);
+}
+.vvo-hero:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom right,#000,transparent 75%)}
+.vvo-hero:after{border-color:rgba(134,177,255,.13);box-shadow:0 0 0 58px rgba(134,177,255,.035),0 0 0 116px rgba(134,177,255,.022)}
+.vvo-brand img{box-shadow:0 14px 33px rgba(1,11,27,.24)}
+.vvo-hero h1{text-wrap:balance}
+.vvo-hero-copy>p:last-of-type{max-width:410px}
+.vvo-benefit{letter-spacing:.005em}
+.vvo-check{box-shadow:inset 0 0 0 1px rgba(255,255,255,.025);font-weight:900}
+.vvo-auth-main{background:radial-gradient(ellipse at 95% 12%,rgba(223,235,254,.62),transparent 33%),linear-gradient(180deg,#fff,#f7f9fd)}
+.vvo-auth-card{
+  padding:clamp(24px,3.3vw,40px);
+  border:1px solid rgba(225,233,243,.9);
+  border-radius:24px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 24px 70px rgba(19,43,76,.09),0 3px 10px rgba(19,43,76,.025);
+}
+.vvo-auth-card h2{letter-spacing:-.055em;text-wrap:balance}
+.vvo-intro{max-width:390px}
+.vvo-identity{box-shadow:inset 0 1px rgba(255,255,255,.9),0 5px 15px rgba(28,73,142,.025)}
+.vvo-access-input{box-shadow:inset 0 1px 2px rgba(18,46,80,.025)}
+.vvo-primary{position:relative;overflow:hidden;box-shadow:0 12px 25px rgba(28,94,204,.22),inset 0 1px rgba(255,255,255,.19)}
+.vvo-primary:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.14) 48%,transparent 74%);transform:translateX(-120%);transition:transform .45s ease}
+.vvo-primary:hover:before{transform:translateX(120%)}
+.vvo-security{color:#8391a4}
+.vvo-app{
+  background:
+    radial-gradient(ellipse at 80% -8%,rgba(221,234,254,.8),transparent 34%),
+    linear-gradient(180deg,#f7f9fd 0%,#f1f5fa 100%);
+}
+.vvo-sidebar{
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(65,119,211,.23),transparent 38%),
+    linear-gradient(180deg,#08162d 0%,#0b2140 66%,#09172d 100%);
+  box-shadow:8px 0 28px rgba(13,34,63,.055);
+}
+.vvo-sidebar:before{content:"";position:absolute;pointer-events:none;width:280px;height:280px;left:-190px;top:31%;border:1px solid rgba(131,174,246,.11);border-radius:50%;box-shadow:0 0 0 32px rgba(131,174,246,.025),0 0 0 64px rgba(131,174,246,.018)}
+.vvo-sidebar .vvo-brand,.vvo-nav-label,.vvo-nav-link,.vvo-sidebar-spacer,.vvo-sidebar-employee{position:relative}
+.vvo-sidebar .vvo-brand{padding-bottom:25px}
+.vvo-sidebar .vvo-brand img{box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.vvo-nav-link{transition:color .18s,background .18s,transform .18s}
+.vvo-nav-link:hover{color:#fff;background:rgba(255,255,255,.055);transform:translateX(2px)}
+.vvo-nav-link.active{background:linear-gradient(105deg,rgba(61,124,231,.3),rgba(61,124,231,.09));box-shadow:inset 3px 0 #77a9ff,0 7px 18px rgba(0,0,0,.07)}
+.vvo-sidebar-employee{border-top-color:rgba(255,255,255,.13)}
+.vvo-sidebar-employee .vvo-avatar{box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.vvo-logout{transition:background .18s,border-color .18s,color .18s}
+.vvo-logout:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.vvo-content{min-height:100vh}
+.vvo-topbar{border-bottom-color:rgba(220,229,240,.9)}
+.vvo-crumb{letter-spacing:.015em}
+.vvo-live{box-shadow:inset 0 1px rgba(255,255,255,.9)}
+.vvo-heading{animation:vvo-rise .34s ease-out both}
+.vvo-heading h1{font-size:clamp(29px,3.2vw,40px)}
+.vvo-heading p{max-width:560px}
+.vvo-refresh{box-shadow:0 4px 12px rgba(24,53,89,.04);transition:background .17s,border-color .17s,transform .17s,box-shadow .17s}
+.vvo-refresh:hover{transform:translateY(-1px);background:#f9fbff;border-color:#b9cde7;box-shadow:0 8px 18px rgba(24,53,89,.07)}
+.vvo-stats{gap:15px}
+.vvo-stat{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:146px;
+  padding:20px 21px;
+  border-color:#e3eaf3;
+  border-radius:18px;
+  box-shadow:0 5px 18px rgba(20,47,84,.035),inset 0 1px rgba(255,255,255,.95);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.vvo-stat:after{content:"";position:absolute;z-index:-1;right:-34px;bottom:-63px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(69,128,223,.10),rgba(69,128,223,0) 70%)}
+.vvo-stat:nth-child(2):after{background:radial-gradient(circle,rgba(227,166,53,.13),transparent 70%)}
+.vvo-stat:nth-child(3):after{background:radial-gradient(circle,rgba(34,165,112,.12),transparent 70%)}
+.vvo-stat:nth-child(4):after{background:radial-gradient(circle,rgba(126,101,221,.13),transparent 70%)}
+.vvo-stat:hover{transform:translateY(-3px);border-color:#d3e0ef;box-shadow:0 13px 28px rgba(20,47,84,.065),inset 0 1px rgba(255,255,255,.95)}
+.vvo-stat-top{font-size:10px;letter-spacing:.015em}
+.vvo-stat-icon{border:1px solid rgba(39,108,232,.06);box-shadow:inset 0 1px rgba(255,255,255,.7)}
+.vvo-stat-value{font-size:32px;letter-spacing:-.06em}
+.vvo-stat-foot{font-size:9px}
+.vvo-panel{
+  border:1px solid #e1e8f1;
+  border-radius:20px;
+  box-shadow:0 12px 35px rgba(19,43,76,.045),0 2px 7px rgba(19,43,76,.02);
+}
+.vvo-panel-head{padding:23px 24px 19px;background:linear-gradient(110deg,#fff,#fbfdff);border-bottom-color:#e9eef5}
+.vvo-panel-head h2{font-size:16px}
+.vvo-panel-head p{font-size:10px}
+.vvo-controls{background:#fcfdff}
+.vvo-search,.vvo-filter{transition:border-color .16s,box-shadow .16s,background .16s}
+.vvo-search:focus,.vvo-filter:focus{outline:none;border-color:#8fb2ec;box-shadow:0 0 0 3px rgba(39,108,232,.09);background:#fff}
+.vvo-entries{gap:15px;padding:18px}
+.vvo-entry{
+  position:relative;
+  overflow:hidden;
+  border-color:#e4ebf3;
+  border-radius:17px;
+  padding:17px;
+  box-shadow:0 3px 10px rgba(17,42,76,.018);
+  animation:vvo-rise .28s ease-out both;
+}
+.vvo-entry:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#8ab3fb,#d7e6fc);opacity:.9}
+.vvo-entry:nth-child(4n+2):before{background:linear-gradient(180deg,#6dc8a2,#c9f0dd)}
+.vvo-entry:nth-child(4n+3):before{background:linear-gradient(180deg,#edc16d,#f7e5bf)}
+.vvo-entry:nth-child(4n+4):before{background:linear-gradient(180deg,#ab9bea,#e2dcfb)}
+.vvo-entry:hover{transform:translateY(-2px);border-color:#cfdced;box-shadow:0 13px 28px rgba(21,47,83,.065)}
+.vvo-entry-badge{border:1px solid rgba(36,95,183,.06);letter-spacing:.055em}
+.vvo-entry h3{font-size:15px;letter-spacing:-.02em}
+.vvo-entry-email{font-size:10px;line-height:1.6}
+.vvo-entry-ref{border-style:solid;border-color:#e7edf5;background:linear-gradient(100deg,#f7faff,#fbfcfe);font-variant-numeric:tabular-nums}
+.vvo-meta{border:1px solid rgba(227,234,243,.55);background:linear-gradient(145deg,#f7f9fc,#f1f5fa)}
+.vvo-meta span,.vvo-details-grid span{letter-spacing:.015em}
+.vvo-entry-message{border-top-color:#e8eef5}
+.vvo-entry-details summary{display:inline-flex;align-items:center;gap:6px;padding:7px 0;color:#2d5f9e}
+.vvo-entry-details summary:hover{color:#174a91}
+.vvo-state{min-height:235px}
+.vvo-state-icon{border:1px solid #dce9fc;box-shadow:0 5px 14px rgba(42,103,194,.08)}
+.vvo-more{box-shadow:0 4px 12px rgba(29,64,108,.04);transition:background .16s,border-color .16s,transform .16s}
+.vvo-more:hover{transform:translateY(-1px);background:#fff;border-color:#b9cde7}
+.vvo-footer-note{font-size:9px}
+@keyframes vvo-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1150px){
+  .vvo-stat{min-height:132px}
+  .vvo-stat-value{font-size:29px}
+}
+@media(max-width:760px){
+  .vvo-auth-main{padding:18px 14px 26px}
+  .vvo-auth-card{padding:24px 21px;border-radius:21px;box-shadow:0 17px 45px rgba(19,43,76,.08)}
+  .vvo-mobile-brand{margin-bottom:29px}
+  .vvo-app{background:linear-gradient(180deg,#f7f9fd,#f1f5fa)}
+  .vvo-sidebar{box-shadow:0 5px 18px rgba(13,34,63,.14)}
+  .vvo-sidebar .vvo-brand img{box-shadow:0 5px 14px rgba(0,0,0,.18)}
+  .vvo-content{padding:0 12px 24px}
+  .vvo-heading h1{font-size:29px}
+  .vvo-stats{gap:9px}
+  .vvo-stat{min-height:127px;padding:14px;border-radius:15px}
+  .vvo-stat-value{font-size:27px}
+  .vvo-stat-foot{font-size:8px}
+  .vvo-panel{border-radius:16px}
+  .vvo-panel-head{padding:16px 14px;background:linear-gradient(110deg,#fff,#fafdff)}
+  .vvo-entries{padding:9px;gap:10px}
+  .vvo-entry{padding:14px;border-radius:14px}
+  .vvo-entry:hover,.vvo-stat:hover{transform:none}
+  .vvo-footer-note{padding:0 3px}
+}
+@media(max-width:390px){
+  .vvo-auth-card{padding:22px 17px}
+  .vvo-stat{min-height:121px;padding:12px}
+  .vvo-stat-top{gap:5px;font-size:8px}
+  .vvo-stat-icon{width:27px;height:27px}
+  .vvo-stat-value{font-size:25px}
+  .vvo-panel-head{gap:8px}
+  .vvo-panel-head .vvo-live{font-size:8px;padding:6px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .vvo-heading,.vvo-entry{animation:none}
+  .vvo-stat,.vvo-entry,.vvo-primary:before{transition:none}
+}
