@@ -307,10 +307,116 @@
     }
   }
 
-  function renderWorkspace(profile) {
+  async function fetchCustomerEntries() {
+    var client = await loadSupabase();
+    var result = await client.from("vr_customer_entries")
+      .select("id,created_at,form_type,order_reference,customer_name,customer_email,customer_phone,registration_or_vin,vehicle_type,vehicle_name,enquiry_type,message,company_name,country,street_address,city,state,postcode,amount_aud,currency,payment_status,details")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (result.error) throw result.error;
+    return result.data || [];
+  }
+
+  function entryTypeLabel(type) {
+    var labels = {
+      vehicle_request: "Vehicle report request",
+      contact: "Contact enquiry",
+      checkout: "Checkout details",
+      express_checkout: "Express checkout"
+    };
+    return labels[type] || "Customer form";
+  }
+
+  function formatEntryDate(value) {
+    try {
+      return new Date(value).toLocaleString("en-AU", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    } catch (_) {
+      return String(value || "Date unavailable");
+    }
+  }
+
+  function renderEntryField(label, value) {
+    if (value === undefined || value === null || String(value).trim() === "") return "";
+    return '<div class="vv-optimal-entry-field"><span>' + escapeHtml(label) + '</span><strong>' + escapeHtml(value) + '</strong></div>';
+  }
+
+  function renderEntryCard(entry) {
+    var details = entry.details && typeof entry.details === "object" ? entry.details : {};
+    var name = entry.customer_name || details.name || [details.billing_first_name, details.billing_last_name].filter(Boolean).join(" ") || "Customer";
+    var reference = entry.order_reference || details.order_reference || "Reference not available";
+    var address = [entry.street_address, entry.city, entry.state, entry.postcode, entry.country].filter(Boolean).join(", ");
+    var fields = [
+      renderEntryField("Email", entry.customer_email),
+      renderEntryField("Phone", entry.customer_phone),
+      renderEntryField("Vehicle", [entry.vehicle_type, entry.vehicle_name].filter(Boolean).join(" · ")),
+      renderEntryField("VIN / Registration", entry.registration_or_vin),
+      renderEntryField("Enquiry type", entry.enquiry_type),
+      renderEntryField("Company", entry.company_name),
+      renderEntryField("Address", address)
+    ].filter(Boolean).join("");
+    var omitted = {
+      name: true, email: true, phone: true, registration_or_vin: true,
+      vehicle_type: true, vehicle: true, vehicle_name: true, enquiry_type: true,
+      message: true, order_notes: true, billing_first_name: true, billing_last_name: true,
+      company_name: true, country: true, street_address: true, city: true, state: true,
+      postcode: true, payment_status: true, order_reference: true, subtotal: true, currency: true
+    };
+    var extraDetails = Object.keys(details).filter(function (key) {
+      return !omitted[key] && details[key] !== undefined && String(details[key]).trim() !== "";
+    }).map(function (key) {
+      var label = key.split("_").map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      }).join(" ");
+      return '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(details[key]) + '</dd></div>';
+    }).join("");
+    var note = entry.message || details.message || details.order_notes || "";
+    return '<article class="vv-optimal-entry">' +
+      '<div class="vv-optimal-entry-top"><span class="vv-optimal-entry-type">' + escapeHtml(entryTypeLabel(entry.form_type)) + '</span><time class="vv-optimal-entry-date">' + escapeHtml(formatEntryDate(entry.created_at)) + '</time></div>' +
+      '<h3>' + escapeHtml(name) + '</h3><p class="vv-optimal-entry-ref">Reference: ' + escapeHtml(reference) + '</p>' +
+      '<div class="vv-optimal-entry-grid">' + fields +
+      renderEntryField("Amount", "A$" + Number(entry.amount_aud || 0).toFixed(2) + " " + (entry.currency || "AUD")) +
+      renderEntryField("Payment status", entry.payment_status || "Pending payment confirmation") + '</div>' +
+      (note ? '<div class="vv-optimal-entry-note">' + escapeHtml(note) + '</div>' : '') +
+      (extraDetails ? '<details class="vv-optimal-entry-details"><summary>More submitted details</summary><dl>' + extraDetails + '</dl></details>' : '') +
+      '</article>';
+  }
+
+  async function refreshCustomerEntries() {
+    var status = viewNode() && viewNode().querySelector("#vv-optimal-entry-status");
+    var list = viewNode() && viewNode().querySelector("#vv-optimal-entry-list");
+    var button = viewNode() && viewNode().querySelector('[data-action="refresh-entries"]');
+    if (!status || !list) return;
+    if (button) button.disabled = true;
+    status.textContent = "Loading customer form entries…";
+    list.innerHTML = "";
+    try {
+      var entries = await fetchCustomerEntries();
+      status.textContent = entries.length
+        ? entries.length + " most recent entr" + (entries.length === 1 ? "y" : "ies") + " shown · Refresh to check for new submissions."
+        : "No customer forms have been submitted yet.";
+      list.innerHTML = entries.map(renderEntryCard).join("");
+    } catch (_) {
+      status.textContent = "Customer entries could not be loaded. Check the connection and tap Refresh to try again.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function renderWorkspace(profile) {
     var name = profile.display_name;
     var initial = name.charAt(0).toUpperCase();
-    viewNode().innerHTML = renderBrand() + '<p class="vv-optimal-eyebrow">Authenticated employee</p><h2 id="vv-optimal-title">Welcome back, ' + escapeHtml(name) + '.</h2><p class="vv-optimal-copy">Your Supabase account and employee profile have both been verified.</p><div class="vv-optimal-workspace-head"><span class="vv-optimal-avatar">' + initial + '</span><span><strong>' + escapeHtml(name) + '</strong><small>Vero Vin team member · Private workspace</small></span><span class="vv-optimal-status">Verified</span></div><div class="vv-optimal-tools"><div class="vv-optimal-tool"><strong>Workspace status</strong><p>Your authenticated session is active and your employee profile is authorised.</p></div><div class="vv-optimal-tool"><strong>Report operations</strong><p>Customer report records and operational tasks are not connected to this workspace yet.</p></div><div class="vv-optimal-tool"><strong>Private access</strong><p>Profile reads are protected by Supabase Row Level Security. Only your own employee profile is returned.</p></div></div><div class="vv-optimal-actions"><button type="button" class="vv-optimal-primary" data-action="logout">Sign out securely</button><button type="button" class="vv-optimal-secondary" data-action="close">Close</button></div><p class="vv-optimal-foot">Employee access is authenticated by Supabase. Operational data will only appear after its own permissions and workflows are configured.</p>';
+    viewNode().innerHTML = renderBrand() +
+      '<p class="vv-optimal-eyebrow">Authenticated employee</p><h2 id="vv-optimal-title">Welcome back, ' + escapeHtml(name) + '.</h2>' +
+      '<p class="vv-optimal-copy">Your private workspace is ready. Customer forms submitted on the website appear below.</p>' +
+      '<div class="vv-optimal-workspace-head"><span class="vv-optimal-avatar">' + initial + '</span><span><strong>' + escapeHtml(name) + '</strong><small>Vero Vin team member · Private workspace</small></span><span class="vv-optimal-status">Verified</span></div>' +
+      '<div class="vv-optimal-tools"><div class="vv-optimal-tool"><strong>Workspace status</strong><p>Your authenticated session and employee profile are active.</p></div><div class="vv-optimal-tool"><strong>Payment status</strong><p>Requests remain pending until payment is verified with the checkout provider.</p></div></div>' +
+      '<section class="vv-optimal-entry-section"><div class="vv-optimal-entry-toolbar"><div><strong>Customer form entries</strong><small>Newest first · Up to 100 recent submissions</small></div><button type="button" class="vv-optimal-entry-refresh" data-action="refresh-entries">Refresh entries</button></div><p class="vv-optimal-entry-status" id="vv-optimal-entry-status" role="status">Loading customer form entries…</p><div class="vv-optimal-entry-list" id="vv-optimal-entry-list"></div></section>' +
+      '<div class="vv-optimal-actions"><button type="button" class="vv-optimal-primary" data-action="logout">Sign out securely</button><button type="button" class="vv-optimal-secondary" data-action="close">Close</button></div>' +
+      '<p class="vv-optimal-foot">Only authenticated active employee accounts can read customer entries. Never mark a report as paid until the checkout provider confirms payment.</p>';
+    await refreshCustomerEntries();
   }
 
   function renderServiceError(message) {
