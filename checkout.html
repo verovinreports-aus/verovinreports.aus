@@ -5,7 +5,7 @@
 <meta name="description" content="Checkout for the Vero Vin Vehicle History Report. Confirm your vehicle details and continue to secure payment.">
 <title>Checkout | Vero Vin Vehicle History Report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css"><script src="assets/js/payment-config.js" defer></script><script src="assets/js/main.js?v=20261213-3" defer></script>
+<link rel="stylesheet" href="assets/css/styles.css"><script src="assets/js/payment-config.js" defer></script><script src="assets/js/main.js?v=20261213-4" defer></script>
   <link rel="canonical" href="https://verovinreports-aus.github.io/verovinreports.aus/checkout.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vero Vin">
@@ -38,19 +38,12 @@
 </section>
 <section class="checkout-shell"><div class="container">
 <div class="checkout-cart-alert" id="checkout-cart-alert" role="status"><span class="checkout-alert-check">✓</span><div><strong>Your vehicle history report has been added to your order.</strong><span>Review your details below before placing your order.</span></div></div>
-<details class="checkout-coupon" id="checkout-coupon">
-<summary>Have a coupon? Click here to enter your code.</summary>
-<div class="checkout-coupon-body"><label for="checkout-coupon-code">Coupon code</label><div class="checkout-coupon-row"><input id="checkout-coupon-code" name="coupon_code" form="checkout-billing-form" maxlength="80" autocomplete="off" placeholder="Enter coupon code"><button type="button" id="apply-coupon-button" class="button-outline checkout-coupon-apply">Apply coupon</button></div><p id="coupon-message">Any discount is confirmed only when the secure payment provider validates the code and shows the final total.</p></div>
-</details>
+
 
 <section class="checkout-express-card" aria-labelledby="express-heading">
-<div class="checkout-express-heading"><span class="checkout-step-number">01</span><div><h2 id="express-heading">Express checkout</h2><p>Choose a quick payment option. Methods available can vary by device and browser.</p></div></div>
-<div class="express-payment-buttons">
-<button type="button" class="express-payment-button express-google" data-express-method="Google Pay" aria-label="Continue to secure checkout for Google Pay"><img class="express-brand-logo" src="https://cdn.simpleicons.org/googlepay" alt="" aria-hidden="true"><span class="express-wordmark">Google Pay</span></button>
-<button type="button" class="express-payment-button express-apple" data-express-method="Apple Pay" aria-label="Continue to secure checkout for Apple Pay"><img class="express-brand-logo express-apple-logo" src="https://cdn.simpleicons.org/apple/ffffff" alt="" aria-hidden="true"><span class="express-wordmark">Pay</span></button>
-<button type="button" class="express-payment-button express-link" data-express-method="Link" aria-label="Continue to secure checkout for Link"><span class="express-link-symbol" aria-hidden="true">›</span><span class="express-wordmark">Link</span></button>
-</div>
-<p class="express-note">Choose a payment option and follow the secure on-screen steps. Available methods may vary by device and browser. Never enter card details into a message or enquiry form.</p>
+<div class="checkout-express-heading"><span class="checkout-step-number">01</span><div><h2 id="express-heading">Secure payment with Whop</h2><p>Complete the billing details below, then continue to Whop to finish your A$79.00 AUD order.</p></div></div>
+<p class="express-note">Whop will show the payment methods available for your checkout. Payment is not confirmed until the transaction is verified with the provider. Never enter card details into a Vero Vin enquiry form.</p>
+<a class="button-primary" href="#checkout-billing-form">Continue to billing details</a>
 <div class="checkout-status" id="express-status" role="status" aria-live="polite"></div>
 </section>
 
