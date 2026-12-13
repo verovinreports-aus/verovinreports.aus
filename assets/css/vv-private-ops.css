@@ -192,3 +192,105 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,231,252,.45),transpar
   .vvo-heading,.vvo-entry{animation:none}
   .vvo-stat,.vvo-entry,.vvo-primary:before{transition:none}
 }
+
+
+/* Finance cards, transaction actions and employee sales ledger */
+.vvo-finance-grid{
+  display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr);gap:16px;margin:4px 0 0;
+}
+.vvo-finance-card{
+  position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:24px;border:1px solid #dfe8f4;border-radius:22px;
+  background:linear-gradient(140deg,#fff 0%,#f8fbff 100%);box-shadow:0 12px 32px rgba(17,43,78,.055),inset 0 1px rgba(255,255,255,.95);
+  animation:vvo-rise .38s ease-out both;transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.vvo-finance-card:hover{transform:translateY(-3px);border-color:#cbdcf2;box-shadow:0 18px 38px rgba(17,43,78,.085)}
+.vvo-finance-card:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-84px;bottom:-112px;border-radius:50%;background:radial-gradient(circle,rgba(73,133,232,.17),transparent 70%)}
+.vvo-your-balance{color:#f8fbff;border-color:#102b50;background:radial-gradient(circle at 100% 0%,rgba(56,121,225,.26),transparent 45%),linear-gradient(145deg,#07172f,#10365e 72%,#0b2647);box-shadow:0 16px 38px rgba(8,32,65,.18)}
+.vvo-your-balance:after{background:radial-gradient(circle,rgba(100,159,255,.19),transparent 70%)}
+.vvo-finance-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#7186a2;font-size:10px;font-weight:900;letter-spacing:.14em}
+.vvo-your-balance .vvo-finance-top{color:#aac3e5}
+.vvo-finance-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff23;border-radius:12px;background:#ffffff0b;color:#8fbcff;font-size:18px}
+.vvo-finance-main{margin:21px 0 10px;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(30px,3vw,42px);font-weight:900;line-height:1.04;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#fff;overflow-wrap:anywhere}
+.vvo-finance-card p{margin:0;color:#7487a0;font-size:11px;line-height:1.7}
+.vvo-your-balance p{color:#c1d0e2}
+.vvo-finance-sub{margin-top:17px;padding-top:13px;border-top:1px solid #e6edf6;color:#60748e;font-size:10px;line-height:1.65}
+.vvo-your-balance .vvo-finance-sub{border-top-color:#ffffff1a;color:#a8c0df}
+.vvo-finance-shared{display:inline-flex;align-items:center;border:1px solid #dce7f7;border-radius:999px;padding:7px 10px;background:#f4f8ff;color:#426a9e;font-size:8px;letter-spacing:.09em;white-space:nowrap}
+.vvo-finance-dual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:21px 0 14px}
+.vvo-finance-dual>div{min-width:0;padding:14px 15px;border:1px solid #e3ebf5;border-radius:15px;background:linear-gradient(145deg,#fff,#f6f9fd)}
+.vvo-finance-dual small{display:block;margin-bottom:8px;color:#7a8da5;font-size:9px;line-height:1.5}
+.vvo-finance-dual strong{display:block;color:#143657;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(20px,2.1vw,29px);font-weight:900;letter-spacing:-.045em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.vvo-finance-status{margin:9px 2px 17px;min-height:16px;color:#7890aa;font-size:9px;line-height:1.5}
+.vvo-finance-status.is-error{color:#b33b4d}
+.vvo-toast{display:none;margin:0 0 16px;padding:13px 16px;border:1px solid #b9e7d3;border-radius:13px;background:linear-gradient(100deg,#f0fff7,#f9fffc);color:#176947;font-size:11px;line-height:1.6;box-shadow:0 10px 24px rgba(23,120,86,.08)}
+.vvo-toast.is-visible{display:block;animation:vvo-toast-in .26s ease-out both}
+.vvo-toast.is-error{border-color:#f0cad0;background:linear-gradient(100deg,#fff5f6,#fffafa);color:#9e293a}
+.vvo-stat-currency{font-size:clamp(22px,2.4vw,31px)!important;overflow-wrap:anywhere}
+.vvo-entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:17px;padding-top:14px;border-top:1px solid #e9eff6}
+.vvo-entry-actions button{min-height:39px;display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 13px;border:1px solid transparent;border-radius:11px;font-size:10px;font-weight:900;letter-spacing:.005em;transition:transform .16s,box-shadow .16s,background .16s,border-color .16s;cursor:pointer}
+.vvo-entry-actions button:hover:not(:disabled){transform:translateY(-1px)}
+.vvo-entry-actions button:disabled{cursor:default;opacity:.78}
+.vvo-action-confirm{color:white;background:linear-gradient(110deg,#147b58,#15956a);box-shadow:0 5px 12px rgba(20,123,88,.12)}
+.vvo-action-confirm:hover:not(:disabled){box-shadow:0 8px 18px rgba(20,123,88,.2)}
+.vvo-action-confirm.is-complete{color:#146546;border-color:#bde9d2;background:linear-gradient(110deg,#effbf4,#e5f8ed);box-shadow:none}
+.vvo-action-delete{color:#9d3545;background:#fff;border-color:#f0d9de!important}
+.vvo-action-delete:hover:not(:disabled){background:#fff5f6;border-color:#e8b8c1!important}
+.vvo-sales-panel{margin-bottom:20px}
+.vvo-sales-panel .vvo-panel-head{align-items:flex-start}
+.vvo-sales-list{display:grid;gap:12px;padding:17px}
+.vvo-sale-row{padding:17px;border:1px solid #e4ebf4;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdff);animation:vvo-rise .28s ease-out both;transition:transform .18s,border-color .18s,box-shadow .18s}
+.vvo-sale-row:hover{transform:translateY(-2px);border-color:#cfdded;box-shadow:0 10px 24px rgba(19,43,76,.05)}
+.vvo-sale-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.vvo-sale-badge{display:inline-flex;padding:6px 9px;border-radius:999px;border:1px solid #ccebd9;background:#effbf4;color:#16724d;font-size:8px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.vvo-sale-head h3{margin:9px 0 4px;color:#203c5b;font-size:13px;overflow-wrap:anywhere}
+.vvo-sale-head p{margin:0;color:#7d8ea4;font-size:10px;line-height:1.6}
+.vvo-sale-gross{text-align:right;min-width:135px}
+.vvo-sale-gross small,.vvo-sale-gross span{display:block;color:#71859d;font-size:9px}
+.vvo-sale-gross strong{display:block;margin:5px 0;color:#143657;font-family:Manrope,"DM Sans",sans-serif;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.vvo-sale-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.vvo-sale-metrics>div{min-width:0;padding:12px;border:1px solid #e9eff6;border-radius:12px;background:#f8fafd}
+.vvo-sale-metrics span,.vvo-sale-metrics small{display:block;color:#71839b;font-size:8px;line-height:1.5}
+.vvo-sale-metrics strong{display:block;margin:7px 0 4px;color:#1c3c5d;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.vvo-sale-fx{margin:12px 0 0;color:#8494a8;font-size:9px}
+.vvo-sales-empty{display:grid;justify-items:center;padding:32px 20px;text-align:center}
+.vvo-sales-empty-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d5e8dc;border-radius:14px;background:#f1fbf5;color:#28845d;font-size:19px}
+.vvo-sales-empty strong{margin-top:13px;color:#294764;font-size:12px}
+.vvo-sales-empty p{max-width:340px;margin:7px 0 0;color:#8091a6;font-size:10px;line-height:1.7}
+@keyframes vvo-toast-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1150px){
+ .vvo-finance-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+ .vvo-finance-card{padding:20px}
+ .vvo-finance-dual{gap:9px}
+ .vvo-finance-dual>div{padding:12px}
+}
+@media(max-width:760px){
+ .vvo-finance-grid{grid-template-columns:1fr;gap:11px}
+ .vvo-finance-card{padding:19px;border-radius:18px}
+ .vvo-finance-main{margin:15px 0 8px;font-size:34px}
+ .vvo-finance-dual strong{font-size:23px}
+ .vvo-finance-status{margin-bottom:13px}
+ .vvo-entry-actions{align-items:stretch}
+ .vvo-entry-actions button{flex:1 1 145px;min-height:43px}
+ .vvo-sales-list{padding:9px;gap:10px}
+ .vvo-sale-row{padding:13px;border-radius:14px}
+ .vvo-sale-head{gap:10px}
+ .vvo-sale-gross{min-width:100px}
+ .vvo-sale-gross strong{font-size:17px}
+ .vvo-sale-metrics{grid-template-columns:1fr;gap:7px}
+ .vvo-sale-metrics>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+ .vvo-sale-metrics span{grid-column:1/-1}
+ .vvo-sale-metrics strong{margin:4px 0;font-size:12px}
+ .vvo-sale-metrics small{text-align:right}
+ .vvo-finance-shared{font-size:7px;padding:6px 7px}
+}
+@media(max-width:390px){
+ .vvo-finance-dual{grid-template-columns:1fr}
+ .vvo-finance-dual strong{font-size:24px}
+ .vvo-sale-head{display:block}
+ .vvo-sale-gross{margin-top:13px;text-align:left}
+ .vvo-entry-actions button{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .vvo-finance-card,.vvo-sale-row,.vvo-toast.is-visible{animation:none}
+ .vvo-finance-card,.vvo-sale-row,.vvo-entry-actions button{transition:none}
+}
