@@ -294,3 +294,32 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,231,252,.45),transpar
  .vvo-finance-card,.vvo-sale-row,.vvo-toast.is-visible{animation:none}
  .vvo-finance-card,.vvo-sale-row,.vvo-entry-actions button{transition:none}
 }
+
+
+/* Back navigation and full-page refresh feedback */
+.vvo-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 24px;
+  padding: 9px 12px;
+  border: 1px solid #dce6f1;
+  border-radius: 11px;
+  background: #fff;
+  color: #36516f;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.vvo-auth-back span:first-child { font-size: 17px; line-height: 1; }
+.vvo-auth-back:hover { border-color: #b6cff2; background: #f4f8ff; transform: translateX(-2px); }
+.vvo-auth-back:focus-visible { outline: 3px solid #2c7af055; outline-offset: 3px; }
+.vvo-refresh svg { transform-origin: 50% 50%; }
+.vvo-refresh.is-refreshing svg { animation: vvoRefreshSpin .65s linear infinite; }
+@keyframes vvoRefreshSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vvo-auth-back { transition: none; }
+  .vvo-refresh.is-refreshing svg { animation: none; }
+}
