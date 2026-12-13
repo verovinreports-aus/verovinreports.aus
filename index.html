@@ -70,7 +70,7 @@
             <span><i class="check-dot">✓</i> No instant-report claims</span>
           </div>
         </div>
-        <form class="hero-form-card js-checkout-start" id="vehicle-enquiry" method="POST" data-next-url="checkout.html">
+        <form class="hero-form-card js-checkout-start" id="vehicle-enquiry" method="POST" data-next-url="request-received.html">
           <input type="hidden" name="access_key" value="bb15d753-8df5-476a-82b2-e40008a3857e">
         <input type="hidden" name="subject" value="New vehicle report enquiry - Vero Vin">
         <input type="hidden" name="from_name" value="Vero Vin Website">
@@ -79,7 +79,7 @@
         <input class="bot-field" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="form-topline"><span>Start here</span><span class="form-tag">AUSTRALIA</span></div>
           <h2>Get your vehicle history report.</h2>
-          <p class="form-intro">Enter the vehicle details to continue to billing and secure payment. The report request is checked before any payment is processed.</p>
+          <p class="form-intro">Enter your vehicle details and submit your report request. You’ll then continue to Whop to complete payment securely.</p>
           <div class="form-grid">
             <div class="field full"><label for="home-rego">Registration or VIN *</label><input id="home-rego" name="registration_or_vin" placeholder="Enter rego or VIN" required maxlength="40" autocomplete="off"></div>
             <div class="field full"><label for="home-vehicle-type">Vehicle type *</label><select id="home-vehicle-type" name="vehicle_type" required><option value="Car / SUV" selected>Car / SUV</option><option value="Ute / Van">Ute / Van</option><option value="Motorcycle">Motorcycle</option><option value="Truck / Bus">Truck / Bus</option><option value="Trailer / Caravan">Trailer / Caravan</option><option value="Other vehicle">Other vehicle</option></select></div>
@@ -88,7 +88,7 @@
             <div class="field"><label for="home-email">Email address *</label><input id="home-email" name="email" type="email" placeholder="you@example.com" required maxlength="160" autocomplete="email"></div>
           </div>
           <label class="form-consent"><input name="consent" type="checkbox" value="I agree to have these enquiry details sent to Vero Vin" required><span>I agree to send these details to Vero Vin so the team can respond. Read the <a href="privacy.html">privacy notice</a>.</span></label>
-          <button class="button-primary submit-button" type="submit"><span>Continue to checkout</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="button-primary submit-button" type="submit"><span>Submit request &amp; continue</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <p class="form-footnote">Review your vehicle details carefully before continuing with your report request.</p>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
