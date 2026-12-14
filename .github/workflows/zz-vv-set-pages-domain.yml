@@ -1,0 +1,28 @@
+name: Restore original GitHub Pages domain
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/zz-vv-set-pages-domain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Set the actual registered subdomain in GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOMAIN: verovinreports.dpdns.org
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/pages" -f "cname=${DOMAIN}"
+          echo "=== Saved GitHub Pages configuration ==="
+          gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '{cname: .cname, html_url: .html_url, status: .status, https_enforced: .https_enforced}'
