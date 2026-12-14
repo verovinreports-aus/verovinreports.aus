@@ -45,6 +45,16 @@
   var modalKicker = document.getElementById("balance-modal-kicker");
   var modalStatus = document.getElementById("balance-adjustment-status");
   var confirmAdjustmentButton = document.getElementById("balance-adjustment-confirm");
+  var resetBackdrop = document.getElementById("workspace-reset-backdrop");
+  var resetForm = document.getElementById("workspace-reset-form");
+  var resetInput = document.getElementById("workspace-reset-confirmation");
+  var resetModalTitle = document.getElementById("workspace-reset-title");
+  var resetModalHelp = document.getElementById("workspace-reset-help");
+  var resetExpected = document.getElementById("workspace-reset-expected");
+  var resetModalStatus = document.getElementById("workspace-reset-modal-status");
+  var resetConfirmButton = document.getElementById("workspace-reset-confirm");
+  var resetBusy = false;
+  var activeResetScope = null;
   var activeAdjustmentEmployee = null;
   var focusBeforeModal = null;
 
@@ -551,8 +561,107 @@
     }
   }
 
+  function resetExpectedPhrase(scope) {
+    return scope === "anas" ? "RESET ANAS" : scope === "hammad" ? "RESET HAMMAD" : scope === "company" ? "RESET COMPANY" : "";
+  }
+
+  function setResetModalStatus(message, kind) {
+    if (!resetModalStatus) return;
+    resetModalStatus.className = "vv-owner-reset-status vv-owner-reset-modal-status" + (kind ? " is-" + kind : "");
+    text(resetModalStatus, message || "");
+  }
+
+  function openWorkspaceReset(scope) {
+    if (!currentProfile || currentProfile.role !== "owner" || resetBusy || adjustBusy) {
+      setToast("Verified Owner access is required to reset a workspace.", true);
+      return;
+    }
+    var expected = resetExpectedPhrase(scope);
+    if (!expected || !resetBackdrop || !resetForm) {
+      setToast("The reset control is not configured correctly.", true);
+      return;
+    }
+    activeResetScope = scope;
+    resetForm.reset();
+    text(resetExpected, expected);
+    setResetModalStatus("", "");
+    if (scope === "anas") {
+      text(resetModalTitle, "Reset Anas panel?");
+      text(resetModalHelp, "Anas’s older panel entries, sale list, balance, 35% charge total and adjustment/notification history will be hidden from his active workspace. The company balance and Hammad’s panel will remain unchanged. Historical database rows are preserved.");
+    } else if (scope === "hammad") {
+      text(resetModalTitle, "Reset Hammad panel?");
+      text(resetModalHelp, "Hammad’s older panel entries, sale list, balance, 35% charge total and adjustment/notification history will be hidden from his active workspace. The company balance and Anas’s panel will remain unchanged. Historical database rows are preserved.");
+    } else {
+      text(resetModalTitle, "Reset the entire company?");
+      text(resetModalHelp, "This will reset the active view for all employees and the Owner: balances and totals start from zero and all older entries, sales, 30%/35% charges, adjustments and notifications are hidden from every active panel. Historical database rows are preserved internally for audit/recovery.");
+    }
+    resetBackdrop.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    if (resetInput) resetInput.focus();
+  }
+
+  function closeWorkspaceReset(force) {
+    if (resetBusy && force !== true) return;
+    if (resetBackdrop) resetBackdrop.classList.add("hidden");
+    document.body.style.overflow = "";
+    activeResetScope = null;
+    if (resetForm) resetForm.reset();
+  }
+
+  async function submitWorkspaceReset(event) {
+    event.preventDefault();
+    if (resetBusy || !currentProfile || currentProfile.role !== "owner") return;
+    var scope = activeResetScope;
+    var expected = resetExpectedPhrase(scope);
+    var supplied = String(resetInput ? resetInput.value : "").trim();
+    if (!expected || supplied !== expected) {
+      setResetModalStatus("The confirmation phrase does not match. Nothing has been reset.", "error");
+      return;
+    }
+    resetBusy = true;
+    if (resetConfirmButton) {
+      resetConfirmButton.disabled = true;
+      resetConfirmButton.textContent = "Resetting workspace…";
+    }
+    setResetModalStatus("Applying the reset marker and preserving the audit history…", "");
+    text(document.getElementById("owner-reset-status"), "Reset requested. Waiting for the database to confirm…");
+    try {
+      var response = await client.rpc("vr_reset_workspace", {
+        p_scope: scope,
+        p_confirmation: supplied
+      });
+      if (response.error) throw response.error;
+      var data = response.data || {};
+      if (data.success !== true) throw new Error("The database did not confirm the reset.");
+      closeWorkspaceReset(true);
+      summary = {};
+      entries = [];
+      sales = [];
+      adjustments = [];
+      entryOffset = 0;
+      salesOffset = 0;
+      adjustmentOffset = 0;
+      renderEntries();
+      renderSales();
+      renderAdjustments();
+      var message = data.message || "Workspace reset complete. Previous records remain preserved internally.";
+      text(document.getElementById("owner-reset-status"), message + " · " + formatDate(data.reset_at));
+      setToast(message, false);
+      await loadOwnerData();
+    } catch (error) {
+      setResetModalStatus(error && error.message ? error.message : "Reset failed. No successful reset was confirmed.", "error");
+      text(document.getElementById("owner-reset-status"), "Reset was not confirmed. Existing active data has not been intentionally cleared.");
+    } finally {
+      resetBusy = false;
+      if (resetConfirmButton) {
+        resetConfirmButton.disabled = false;
+        resetConfirmButton.textContent = "Confirm reset";
+      }
+    }
+  }
+
   async function logout() {
-    if (busy || adjustBusy) return;
+    if (busy || adjustBusy || resetBusy) return;
     busy = true;
     try {
       if (client) await client.auth.signOut();
@@ -610,6 +719,17 @@
     button.addEventListener("click", function () { openAdjustment(button.getAttribute("data-employee"), "minus"); });
   });
   adjustmentForm.addEventListener("submit", submitAdjustment);
+  if (resetForm) resetForm.addEventListener("submit", submitWorkspaceReset);
+  document.querySelectorAll("[data-reset-scope]").forEach(function (button) {
+    button.addEventListener("click", function () { openWorkspaceReset(button.getAttribute("data-reset-scope")); });
+  });
+  var resetCloseButton = document.getElementById("workspace-reset-close");
+  var resetCancelButton = document.getElementById("workspace-reset-cancel");
+  if (resetCloseButton) resetCloseButton.addEventListener("click", function () { closeWorkspaceReset(); });
+  if (resetCancelButton) resetCancelButton.addEventListener("click", function () { closeWorkspaceReset(); });
+  if (resetBackdrop) resetBackdrop.addEventListener("click", function (event) {
+    if (event.target === resetBackdrop) closeWorkspaceReset();
+  });
   document.getElementById("balance-modal-close").addEventListener("click", closeAdjustment);
   document.getElementById("balance-modal-cancel").addEventListener("click", closeAdjustment);
   modalBackdrop.addEventListener("click", function (event) {
@@ -617,6 +737,7 @@
   });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && modalBackdrop && !modalBackdrop.classList.contains("hidden")) closeAdjustment();
+    if (event.key === "Escape" && resetBackdrop && !resetBackdrop.classList.contains("hidden")) closeWorkspaceReset();
   });
 
   document.getElementById("owner-refresh-button").addEventListener("click", function () {
