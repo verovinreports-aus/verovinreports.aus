@@ -151,3 +151,9 @@
 @media(max-width:1120px){.vv-owner-reset-grid{grid-template-columns:1fr}.vv-owner-reset-card{padding:17px}.vv-owner-reset-card>p:not(.vv-owner-reset-kicker){margin-bottom:14px}}
 @media(max-width:760px){.vv-owner-reset-grid{padding:10px}.vv-owner-reset-note{margin:0 10px}.vv-owner-reset-status{margin-right:10px;margin-left:10px}.vv-owner-reset-modal{padding:25px 19px}}
 @media(prefers-reduced-motion:reduce){.vv-owner-reset-card,.vv-owner-reset-modal{animation:none!important}.vv-owner-reset-button{transition:none!important}}
+
+.vv-owner-mobile-reset-link{display:none;align-items:center;justify-content:center;min-height:35px;padding:0 10px;border:1px solid #efcfcc;border-radius:10px;background:#fff5f3;color:#a03d38;font-size:9px;font-weight:900;text-decoration:none;white-space:nowrap;transition:transform .18s ease,background .18s ease}
+.vv-owner-mobile-reset-link:hover{transform:translateY(-1px);background:#ffe9e6}
+@media(max-width:760px){.vv-owner-mobile-reset-link{display:inline-flex}.vv-owner-mobile-reset-link.active{border-color:#d99d97;background:#ffe8e5;color:#95352f}}
+@media(max-width:390px){.vv-owner-mobile-reset-link{min-height:31px;padding:0 7px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.vv-owner-mobile-reset-link{transition:none}}
