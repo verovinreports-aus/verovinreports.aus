@@ -126,6 +126,15 @@
     }
   }
 
+  function safePanelError(error, fallback) {
+    var message = String(error && error.message || "");
+    if (!message) return fallback;
+    if (/supabase|web3forms|postgrest|pgrst|postgres(?:ql)?|schema cache|rest api|api key|jwt|permission denied|failed to fetch|network error|http\s*[45]\d\d|could not find the function|does not exist|row[- ]level security/i.test(message)) {
+      return fallback;
+    }
+    return message;
+  }
+
   function friendlyEmployeeSignInError(error) {
     var message = String(error && error.message || "");
     if (/Access code was not accepted/i.test(message)) {
@@ -291,7 +300,7 @@
       if (result.error) throw result.error;
       await loadNotifications(false);
     } catch (error) {
-      setToast(error && error.message ? error.message : "The notification could not be updated. Please retry.", true);
+      setToast(safePanelError(error, "The notification could not be updated. Please retry."), true);
       if (button) {
         button.disabled = false;
         button.textContent = "Mark as read";
@@ -624,7 +633,7 @@
       await Promise.all([loadEntries(false), loadFinance()]);
     } catch (error) {
       playFeedbackTone("error");
-      setToast(error && error.message ? error.message : "Payment could not be recorded. Refresh and retry.", true);
+      setToast(safePanelError(error, "Payment could not be recorded. Refresh and retry."), true);
     } finally {
       actionBusy = false;
       if (button && button.isConnected) button.disabled = false;
@@ -650,7 +659,7 @@
       await Promise.all([loadEntries(false), loadFinance()]);
     } catch (error) {
       playFeedbackTone("error");
-      setToast(error && error.message ? error.message : "Entry could not be deleted. Refresh and retry.", true);
+      setToast(safePanelError(error, "Entry could not be deleted. Refresh and retry."), true);
     } finally {
       actionBusy = false;
       if (button && button.isConnected) button.disabled = false;
