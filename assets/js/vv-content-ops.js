@@ -427,6 +427,32 @@
     }
   }
 
+  async function saveProgressNote(item, note) {
+    if (!item || busy) return;
+    var cleanNote = String(note || "").trim();
+    if (!cleanNote) {
+      toast("Write a progress note first, then save it.", true);
+      var noteNode = q('[data-vvci-note="' + item.id + '"]', root);
+      if (noteNode) noteNode.focus();
+      return;
+    }
+    busy = true;
+    try {
+      var result = await client.rpc("vr_content_save_note", {
+        p_item_id: item.id,
+        p_note: cleanNote
+      });
+      if (result.error) throw result.error;
+      toast("Progress saved and synced to Owner and all assigned panels.", false);
+      await loadItems(true);
+    } catch (error) {
+      toast(error && error.message ? error.message : "Progress note could not be saved. Refresh and try again.", true);
+      await loadItems(true);
+    } finally {
+      busy = false;
+    }
+  }
+
   async function archiveItem(item, action) {
     if (!isOwner() || !item || busy) return;
     var prompt = action === "remove" ?
@@ -506,7 +532,7 @@
         if (noteNode) noteNode.focus();
         return;
       }
-      updateStatus(item, item.status || "available", note);
+      saveProgressNote(item, note);
     } else if (action === "refresh") loadItems(false);
   }
 
