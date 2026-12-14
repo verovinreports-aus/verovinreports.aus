@@ -92,6 +92,14 @@
     node.textContent = message || "";
     node.className = "vvci-status" + (isError ? " is-error" : "");
   }
+  function safePanelError(error, fallback) {
+    var message = String(error && error.message || "");
+    if (!message) return fallback;
+    if (/supabase|web3forms|postgrest|pgrst|postgres(?:ql)?|schema cache|rest api|api key|jwt|permission denied|failed to fetch|network error|http\s*[45]\d\d|could not find the function|does not exist|row[- ]level security/i.test(message)) {
+      return fallback;
+    }
+    return message;
+  }
   function statusClass(value) {
     return "vvci-badge vvci-status-" + String(value || "available").replace(/[^a-z]/g, "");
   }
@@ -276,7 +284,7 @@
       toast(itemId ? "Saved. Updated content is now synced to the assigned panel(s)." : "Added. The assigned panel(s) will show it automatically.", false);
       await loadItems(true);
     } catch (error) {
-      editorStatus.textContent = error && error.message ? error.message : "Could not save this item. Check the values and try again.";
+      editorStatus.textContent = safePanelError(error, "Could not save this item. Check the values and try again.");
     } finally {
       busy = false;
       if (q("#vvci-save-button", modal)) q("#vvci-save-button", modal).disabled = false;
@@ -392,7 +400,7 @@
       render();
       setStatus(items.length ? "Content synced · " + dateText(new Date().toISOString()) : (isOwner() ? "Ready to add your first item." : "Waiting for Owner to assign content."), false);
     } catch (error) {
-      setStatus(error && error.message ? error.message : "Could not load content. Refresh and try again.", true);
+      setStatus(safePanelError(error, "Could not load content. Refresh and try again."), true);
       if (!silent) toast("Content could not be refreshed. Check your connection and try again.", true);
     } finally {
       loadBusy = false;
@@ -421,7 +429,7 @@
         "Progress saved and synced.", false);
       await loadItems(true);
     } catch (error) {
-      toast(error && error.message ? error.message : "This update could not be saved. Refresh and try again.", true);
+      toast(safePanelError(error, "This update could not be saved. Refresh and try again."), true);
       await loadItems(true);
     } finally {
       busy = false;
@@ -447,7 +455,7 @@
       toast("Progress saved and synced to Owner and all assigned panels.", false);
       await loadItems(true);
     } catch (error) {
-      toast(error && error.message ? error.message : "Progress note could not be saved. Refresh and try again.", true);
+      toast(safePanelError(error, "Progress note could not be saved. Refresh and try again."), true);
       await loadItems(true);
     } finally {
       busy = false;
@@ -473,7 +481,7 @@
         action === "expire" ? "Expired. It is no longer shown to staff." : "Restored and reactivated.", false);
       await loadItems(true);
     } catch (error) {
-      toast(error && error.message ? error.message : "The item could not be updated.", true);
+      toast(safePanelError(error, "The item could not be updated. Please retry."), true);
     } finally {
       busy = false;
     }
