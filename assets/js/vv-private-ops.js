@@ -4,8 +4,8 @@
   var SUPABASE_URL = "https://nqhlvwjljcgazrygycfn.supabase.co";
   var SUPABASE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQG";
   var EMPLOYEES = {
-    Hammad: { email: "verovinhammad@gmail.com" },
-    Anas: { email: "verovinanas@gmail.com" }
+    Hammad: { email: "verovin.employee.hammad@gmail.com" },
+    Anas: { email: "verovin.employee.anas@gmail.com" }
   };
   var PAGE_SIZE = 30;
   var targetName = document.body.getAttribute("data-employee-target");
@@ -23,6 +23,11 @@
   var salesHasMore = false;
   var loadedOnce = false;
   var lastFxRate = null;
+  var currentUserId = null;
+  var notifications = [];
+  var notificationBusy = false;
+  var balanceHistoryBusy = false;
+  var notificationTimer = null;
 
   var authScreen = document.getElementById("auth-screen");
   var appScreen = document.getElementById("app-screen");
@@ -41,6 +46,11 @@
   var loadMoreSalesButton = document.getElementById("load-more-sales-button");
   var employeeLabelNodes = document.querySelectorAll("[data-employee-name]");
   var employeeInitialNodes = document.querySelectorAll("[data-employee-initial]");
+  var notificationsNode = document.getElementById("staff-notification-list");
+  var notificationStatusNode = document.getElementById("staff-notification-status");
+  var notificationCountNode = document.getElementById("staff-notification-count");
+  var balanceHistoryNode = document.getElementById("balance-adjustment-history");
+  var balanceHistoryStatusNode = document.getElementById("balance-history-status");
 
   function text(node, value) {
     if (node) node.textContent = value == null ? "" : String(value);
@@ -72,7 +82,7 @@
     try {
       return new Date(value).toLocaleString("en-AU", {
         day: "2-digit", month: "short", year: "numeric",
-        hour: "2-digit", minute: "2-digit"
+        hour: "2-digit", minute: "2-digit", timeZone: "Australia/Sydney", timeZoneName: "short"
       });
     } catch (_) {
       return String(value || "Date unavailable");
@@ -187,8 +197,88 @@
     employeeLabelNodes.forEach(function (node) { text(node, profile.display_name); });
     employeeInitialNodes.forEach(function (node) { text(node, profile.display_name.charAt(0).toUpperCase()); });
     text(document.getElementById("workspace-welcome"), "Welcome back, " + profile.display_name + ".");
+    currentUserId = profile.user_id;
     if (!loadedOnce) {
-      await Promise.all([loadEntries(false), loadFinance(), refreshReferenceRate()]);
+      await Promise.all([loadEntries(false), loadFinance(), refreshReferenceRate(), loadNotifications(false), loadBalanceHistory(false)]);
+    }
+    if (!notificationTimer) {
+      notificationTimer = window.setInterval(function () {
+        loadNotifications(true);
+        loadBalanceHistory(true);
+      }, 20000);
+    }
+  }
+
+  async function loadNotifications(silent) {
+    if (!client || !currentUserId || !notificationsNode || notificationBusy) return;
+    notificationBusy = true;
+    try {
+      var result = await client.from("vr_staff_notifications")
+        .select("id,notification_type,title,message,created_at,read_at")
+        .eq("recipient_user_id", currentUserId)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (result.error) throw result.error;
+      notifications = result.data || [];
+      var unread = notifications.filter(function (item) { return !item.read_at; }).length;
+      text(notificationCountNode, unread ? unread + " new" : "All caught up");
+      if (notificationCountNode) notificationCountNode.classList.toggle("is-unread", unread > 0);
+      if (notificationStatusNode) text(notificationStatusNode, unread ? unread + " unread notification(s)" : "Your balance alerts stay here for your records.");
+      notificationsNode.innerHTML = notifications.length ? notifications.map(function (item) {
+        return '<article class="vvo-notice ' + (item.read_at ? "is-read" : "is-unread") + '">' +
+          '<div class="vvo-notice-mark" aria-hidden="true">' + (item.read_at ? "✓" : "●") + '</div>' +
+          '<div class="vvo-notice-body"><div class="vvo-notice-top"><strong>' + escapeHtml(item.title || "Workspace notification") + '</strong><time>' + escapeHtml(formatDate(item.created_at)) + '</time></div>' +
+          '<p>' + escapeHtml(item.message || "") + '</p>' +
+          (!item.read_at ? '<button class="vvo-notice-read" type="button" data-action="mark-notification-read" data-notification-id="' + escapeHtml(item.id) + '">Mark as read</button>' : '<span class="vvo-notice-read-label">Read</span>') +
+          '</div></article>';
+      }).join("") : '<div class="vvo-notice-empty"><strong>No notifications yet</strong><p>Owner balance changes and their reasons will appear here.</p></div>';
+    } catch (error) {
+      if (!silent && notificationStatusNode) text(notificationStatusNode, "Notifications could not be loaded. Refresh the workspace and retry.");
+    } finally {
+      notificationBusy = false;
+    }
+  }
+
+  async function loadBalanceHistory(silent) {
+    if (!client || !currentUserId || !balanceHistoryNode || balanceHistoryBusy) return;
+    balanceHistoryBusy = true;
+    try {
+      var result = await client.from("vr_balance_adjustments")
+        .select("id,amount_pkr,reason,balance_after_pkr,created_by_name,created_at")
+        .eq("target_user_id", currentUserId)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (result.error) throw result.error;
+      var rows = result.data || [];
+      if (balanceHistoryStatusNode) text(balanceHistoryStatusNode, rows.length ? "Latest " + rows.length + " balance changes" : "No manual balance changes have been recorded.");
+      balanceHistoryNode.innerHTML = rows.length ? rows.map(function (item) {
+        var amount = Number(item.amount_pkr || 0);
+        var signed = (amount > 0 ? "+" : "−") + formatPkr(Math.abs(amount));
+        return '<article class="vvo-balance-history-row"><div class="vvo-history-amount ' + (amount > 0 ? "is-plus" : "is-minus") + '">' + escapeHtml(signed) + '</div><div class="vvo-history-copy"><strong>' + escapeHtml(item.created_by_name || "Owner") + ' balance adjustment</strong><p>' + escapeHtml(item.reason || "") + '</p><small>' + escapeHtml(formatDate(item.created_at)) + ' · Balance after: ' + escapeHtml(formatPkr(item.balance_after_pkr)) + '</small></div></article>';
+      }).join("") : '<div class="vvo-notice-empty"><strong>No manual changes</strong><p>Your completed sales and owner balance adjustments will be reflected in your balance total.</p></div>';
+    } catch (error) {
+      if (!silent && balanceHistoryStatusNode) text(balanceHistoryStatusNode, "Balance history could not be loaded. Refresh the workspace and retry.");
+    } finally {
+      balanceHistoryBusy = false;
+    }
+  }
+
+  async function markNotificationRead(notificationId, button) {
+    if (!notificationId || !client) return;
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Updating…";
+    }
+    try {
+      var result = await client.rpc("vr_mark_notification_read", { p_notification_id: notificationId });
+      if (result.error) throw result.error;
+      await loadNotifications(false);
+    } catch (error) {
+      setToast(error && error.message ? error.message : "The notification could not be updated. Please retry.", true);
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Mark as read";
+      }
     }
   }
 
@@ -554,6 +644,9 @@
       if (client) await client.auth.signOut();
       entries = [];
       ownSales = [];
+      notifications = [];
+      currentUserId = null;
+      if (notificationTimer) { window.clearInterval(notificationTimer); notificationTimer = null; }
       offset = 0;
       salesOffset = 0;
       loadedOnce = false;
@@ -610,6 +703,11 @@
   searchInput.addEventListener("input", applyFilters);
   filterSelect.addEventListener("change", applyFilters);
   document.getElementById("logout-button").addEventListener("click", logout);
+
+  if (notificationsNode) notificationsNode.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-action=\"mark-notification-read\"]");
+    if (button) markNotificationRead(button.getAttribute("data-notification-id"), button);
+  });
 
   entriesNode.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-action]");
