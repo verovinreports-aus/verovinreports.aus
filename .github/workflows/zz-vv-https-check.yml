@@ -1,0 +1,27 @@
+name: Temporary endpoint verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/zz-vv-https-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public DNS and HTTPS
+        shell: bash
+        run: |
+          set +e
+          echo "=== DNS CNAME ==="
+          dig @1.1.1.1 CNAME www.verovinreports.dpdns.org +noall +answer +comments
+          echo "=== HTTPS root ==="
+          curl -ILsS --max-time 15 --connect-timeout 6 https://verovinreports.dpdns.org/ -o /dev/null -w 'final_url=%{url_effective}\nhttp_code=%{http_code}\nssl_verify_result=%{ssl_verify_result}\n' 2>&1
+          echo "=== HTTPS www ==="
+          curl -ILsS --max-time 15 --connect-timeout 6 https://www.verovinreports.dpdns.org/ -o /dev/null -w 'final_url=%{url_effective}\nhttp_code=%{http_code}\nssl_verify_result=%{ssl_verify_result}\n' 2>&1
