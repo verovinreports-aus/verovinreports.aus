@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-7">
-  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-4">
-  <script src="assets/js/vv-owner-ops.js?v=20261214-6" defer></script>
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-8">
+  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-5">
+  <script src="assets/js/vv-owner-ops.js?v=20261214-7" defer></script>
 </head>
 <body data-owner-target="Owner">
   <section class="vvo-auth" id="auth-screen">
@@ -74,6 +74,7 @@
       <a class="vvo-nav-link" href="#sales-panel" data-owner-nav="sales-panel"><span>↗</span>Sales history</a>
       <a class="vvo-nav-link" href="#entries-panel" data-owner-nav="entries-panel"><span>▤</span>All entries</a>
       <a class="vvo-nav-link" href="#adjustments-panel" data-owner-nav="adjustments-panel"><span>±</span>Balance history</a>
+      <a class="vvo-nav-link vv-owner-reset-nav" href="#reset-panel" data-owner-nav="reset-panel"><span>↻</span>Reset &amp; Maintenance</a>
       <div class="vvo-sidebar-spacer"></div>
       <div class="vvo-sidebar-employee">
         <span class="vvo-avatar vv-owner-avatar">O</span>
@@ -190,9 +191,56 @@
         </div>
         <div class="vvo-more-row"><button class="vvo-more hidden" type="button" id="owner-load-more-adjustments">Load older adjustments</button></div>
       </section>
+      <section class="vv-owner-panel vvo-panel vv-owner-reset-panel" id="reset-panel" aria-label="Owner reset and maintenance controls">
+        <header class="vvo-panel-head">
+          <div><p class="vvo-kicker">Owner-only controls</p><h2>Reset &amp; Maintenance</h2><p>Start a fresh active workspace with a clear confirmation step. Only a verified Owner can reset a panel.</p></div>
+          <span class="vv-owner-reset-badge">RESTRICTED</span>
+        </header>
+        <div class="vv-owner-reset-grid">
+          <article class="vv-owner-reset-card vv-owner-reset-employee">
+            <div class="vv-owner-reset-icon">A</div>
+            <p class="vv-owner-reset-kicker">Individual workspace</p>
+            <h3>Reset Anas panel</h3>
+            <p>Hides older entries and starts Anas’s own balance, sale count and 35% panel totals from zero. Hammad’s panel and the company balance are not reset.</p>
+            <button type="button" class="vv-owner-reset-button" data-reset-scope="anas">Reset Anas panel <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="vv-owner-reset-card vv-owner-reset-employee">
+            <div class="vv-owner-reset-icon">H</div>
+            <p class="vv-owner-reset-kicker">Individual workspace</p>
+            <h3>Reset Hammad panel</h3>
+            <p>Hides older entries and starts Hammad’s own balance, sale count and 35% panel totals from zero. Anas’s panel and the company balance are not reset.</p>
+            <button type="button" class="vv-owner-reset-button" data-reset-scope="hammad">Reset Hammad panel <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="vv-owner-reset-card vv-owner-reset-company">
+            <div class="vv-owner-reset-icon">!</div>
+            <p class="vv-owner-reset-kicker">Full company reset</p>
+            <h3>Reset entire company</h3>
+            <p>Starts all active dashboard balances and totals from zero, and hides every older customer entry, sale, charge, adjustment and notification from active panels.</p>
+            <button type="button" class="vv-owner-reset-button vv-owner-reset-button-danger" data-reset-scope="company">Reset company &amp; entries <span aria-hidden="true">→</span></button>
+          </article>
+        </div>
+        <div class="vv-owner-reset-note"><span aria-hidden="true">ⓘ</span><p><strong>Important:</strong> A reset changes what the active panels show; it does not physically delete the underlying database rows. Older records stay preserved internally for audit/recovery. Each reset is logged and requires the exact confirmation phrase.</p></div>
+        <p id="owner-reset-status" class="vv-owner-reset-status" role="status" aria-live="polite">No reset action has been started in this session.</p>
+      </section>
+
       <p class="vvo-footer-note">Balance cards are calculated from confirmed sales plus immutable, reason-recorded adjustments. Employee deductions that would put a balance below zero are rejected. Confirmed payment records are not deleted by balance changes.</p>
     </main>
   </section>
+
+  <div class="vv-owner-reset-backdrop hidden" id="workspace-reset-backdrop">
+    <section class="vv-owner-reset-modal" role="dialog" aria-modal="true" aria-labelledby="workspace-reset-title" aria-describedby="workspace-reset-help">
+      <button type="button" class="vv-owner-modal-close" id="workspace-reset-close" aria-label="Close reset confirmation">×</button>
+      <p class="vvo-kicker vv-owner-reset-modal-kicker">Restricted owner action</p>
+      <h2 id="workspace-reset-title">Confirm workspace reset</h2>
+      <p id="workspace-reset-help" class="vv-owner-modal-help">This action changes the active workspace view. Older records remain preserved internally for audit.</p>
+      <form id="workspace-reset-form">
+        <label class="vvo-field-label" for="workspace-reset-confirmation">Type <strong id="workspace-reset-expected">RESET ANAS</strong> to confirm</label>
+        <input class="vvo-access-input vv-owner-reset-input" id="workspace-reset-confirmation" name="confirmation" type="text" minlength="11" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter the exact confirmation phrase" required>
+        <p class="vv-owner-reset-status vv-owner-reset-modal-status" id="workspace-reset-modal-status" role="status" aria-live="polite"></p>
+        <div class="vv-owner-modal-actions"><button type="button" class="vv-owner-cancel" id="workspace-reset-cancel">Cancel</button><button type="submit" class="vv-owner-reset-button vv-owner-reset-button-danger vv-owner-reset-confirm" id="workspace-reset-confirm">Confirm reset</button></div>
+      </form>
+    </section>
+  </div>
 
   <div class="vv-owner-modal-backdrop hidden" id="balance-modal-backdrop">
     <section class="vv-owner-modal" role="dialog" aria-modal="true" aria-labelledby="balance-modal-title" aria-describedby="balance-modal-help">
