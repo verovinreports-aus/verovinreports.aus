@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-8">
-  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-5">
-  <script src="assets/js/vv-owner-ops.js?v=20261214-7" defer></script>
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-9">
+  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-6">
+  <script src="assets/js/vv-owner-ops.js?v=20261214-8" defer></script>
 </head>
 <body data-owner-target="Owner">
   <section class="vvo-auth" id="auth-screen">
@@ -235,7 +235,7 @@
       <p id="workspace-reset-help" class="vv-owner-modal-help">This action changes the active workspace view. Older records remain preserved internally for audit.</p>
       <form id="workspace-reset-form">
         <label class="vvo-field-label" for="workspace-reset-confirmation">Type <strong id="workspace-reset-expected">RESET ANAS</strong> to confirm</label>
-        <input class="vvo-access-input vv-owner-reset-input" id="workspace-reset-confirmation" name="confirmation" type="text" minlength="11" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter the exact confirmation phrase" required>
+        <input class="vvo-access-input vv-owner-reset-input" id="workspace-reset-confirmation" name="confirmation" type="text" minlength="10" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter the exact confirmation phrase" required>
         <p class="vv-owner-reset-status vv-owner-reset-modal-status" id="workspace-reset-modal-status" role="status" aria-live="polite"></p>
         <div class="vv-owner-modal-actions"><button type="button" class="vv-owner-cancel" id="workspace-reset-cancel">Cancel</button><button type="submit" class="vv-owner-reset-button vv-owner-reset-button-danger vv-owner-reset-confirm" id="workspace-reset-confirm">Confirm reset</button></div>
       </form>
