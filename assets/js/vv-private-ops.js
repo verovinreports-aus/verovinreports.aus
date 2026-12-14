@@ -432,7 +432,7 @@
     text(document.getElementById("company-balance-pkr"), formatPkr(summary.company_balance_pkr));
     text(document.getElementById("employee-view-charge-aud"), formatAud(summary.total_employee_view_charges_aud));
     text(document.getElementById("employee-view-charge-pkr"), formatPkr(summary.total_employee_view_charges_pkr));
-    text(document.getElementById("employee-view-charge-count"), formatInt(summary.completed_sales_count) + " completed order(s) · 35% per order");
+    text(document.getElementById("employee-view-charge-count"), formatInt(summary.employee_completed_sales_count) + " of your completed order(s) · 35% per order");
     text(document.getElementById("stat-total"), formatInt(summary.total_entries));
     text(document.getElementById("stat-pending"), formatInt(summary.pending_entries));
     text(document.getElementById("stat-completed"), formatInt(summary.completed_sales_count));
