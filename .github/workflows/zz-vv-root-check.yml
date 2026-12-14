@@ -1,0 +1,27 @@
+name: Temporary verification of original domain
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/zz-vv-root-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test original root domain
+        shell: bash
+        run: |
+          set +e
+          echo "=== root A records ==="
+          dig @1.1.1.1 A verovinreports.dpdns.org +noall +answer +comments
+          echo "=== root HTTPS ==="
+          curl -ILsS --max-time 15 --connect-timeout 6 https://verovinreports.dpdns.org/ -o /dev/null -w 'final_url=%{url_effective}\nhttp_code=%{http_code}\nremote_ip=%{remote_ip}\nssl_verify_result=%{ssl_verify_result}\n' 2>&1
+          echo "=== root HTTP ==="
+          curl -ILsS --max-time 15 --connect-timeout 6 http://verovinreports.dpdns.org/ -o /dev/null -w 'final_url=%{url_effective}\nhttp_code=%{http_code}\nremote_ip=%{remote_ip}\nssl_verify_result=%{ssl_verify_result}\n' 2>&1
