@@ -9,8 +9,8 @@
 
   if (!trigger) return;
 
-  // This trigger only opens the selector. Every panel still requires Supabase sign-in
-  // and an active role-checked profile before any customer or financial records load.
+  // This trigger only opens the selector. Each panel checks the assigned account
+  // before showing customer, team, or financial records.
   trigger.setAttribute("role", "button");
   trigger.setAttribute("tabindex", "0");
   trigger.setAttribute("aria-label", "Make your own call");
