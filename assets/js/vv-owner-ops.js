@@ -318,6 +318,12 @@
       entries = mergeNewestRows(entries, results[0].data || [], "created_at");
       sales = mergeNewestRows(sales, results[1].data || [], "confirmed_at");
       adjustments = mergeNewestRows(adjustments, results[2].data || [], "created_at");
+      var moreEntries = document.getElementById("owner-load-more-entries");
+      var moreSales = document.getElementById("owner-load-more-sales");
+      var moreAdjustments = document.getElementById("owner-load-more-adjustments");
+      if (moreEntries) moreEntries.classList.toggle("hidden", (results[0].data || []).length < PAGE_SIZE && entries.length <= (results[0].data || []).length);
+      if (moreSales) moreSales.classList.toggle("hidden", (results[1].data || []).length < PAGE_SIZE && sales.length <= (results[1].data || []).length);
+      if (moreAdjustments) moreAdjustments.classList.toggle("hidden", (results[2].data || []).length < PAGE_SIZE && adjustments.length <= (results[2].data || []).length);
       entryOffset = entries.length;
       salesOffset = sales.length;
       adjustmentOffset = adjustments.length;
