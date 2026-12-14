@@ -178,6 +178,8 @@
 
   function showApp(profile) {
     currentProfile = profile;
+    window.__VVContentContext = { client: client, role: "owner", profile: profile };
+    window.dispatchEvent(new Event("vv-workspace-ready"));
     authScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
     text(document.getElementById("owner-welcome"), "Welcome back, " + profile.display_name + ".");
