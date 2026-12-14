@@ -323,3 +323,32 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,231,252,.45),transpar
   .vvo-auth-back { transition: none; }
   .vvo-refresh.is-refreshing svg { animation: none; }
 }
+
+
+/* Employee balance notifications and owner-adjustment history */
+.vvo-notification-panel,.vvo-balance-history-panel{margin:0 0 20px}
+.vvo-notice-list,.vvo-balance-history-list{display:grid;gap:0;padding:0 18px 8px}
+.vvo-notice{display:flex;align-items:flex-start;gap:12px;padding:15px 2px;border-bottom:1px solid #edf1f6}
+.vvo-notice:last-child,.vvo-balance-history-row:last-child{border-bottom:0}
+.vvo-notice-mark{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:10px;background:#e8f1ff;color:#2b6ac9;font-size:10px;font-weight:900}
+.vvo-notice.is-unread .vvo-notice-mark{background:#fff2da;color:#9e6510}
+.vvo-notice-body{flex:1;min-width:0}
+.vvo-notice-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vvo-notice-top strong{color:#223d59;font-size:11px;line-height:1.5}
+.vvo-notice-top time{color:#8a99aa;font-size:9px;line-height:1.6;text-align:right}
+.vvo-notice-body p{margin:6px 0 0;color:#60758b;font-size:10px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.vvo-notice-read{margin-top:9px;padding:6px 9px;border:1px solid #d6e4f7;border-radius:8px;background:#f6faff;color:#275fae;font-size:9px;font-weight:900}
+.vvo-notice-read:disabled{opacity:.6;cursor:wait}
+.vvo-notice-read-label{display:inline-block;margin-top:9px;color:#8b98a8;font-size:9px;font-weight:800}
+.vvo-notice-empty{padding:19px 2px;color:#78899c}
+.vvo-notice-empty strong{display:block;color:#38516d;font-size:11px}
+.vvo-notice-empty p{margin:5px 0 0;font-size:10px;line-height:1.7}
+.vvo-balance-history-row{display:flex;align-items:flex-start;gap:13px;padding:14px 2px;border-bottom:1px solid #edf1f6}
+.vvo-history-amount{flex:0 0 125px;padding:9px;border-radius:10px;font-size:10px;font-weight:900;text-align:center;overflow-wrap:anywhere}
+.vvo-history-amount.is-plus{background:#eaf8f1;color:#177551}
+.vvo-history-amount.is-minus{background:#fff0ee;color:#a23c3c}
+.vvo-history-copy{min-width:0;flex:1}
+.vvo-history-copy strong{display:block;color:#223d59;font-size:10px}
+.vvo-history-copy p{margin:5px 0;color:#60758b;font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.vvo-history-copy small{display:block;color:#8a99aa;font-size:8px;line-height:1.7}
+@media(max-width:560px){.vvo-notice-top{display:block}.vvo-notice-top time{display:block;margin-top:4px;text-align:left}.vvo-history-amount{flex-basis:104px;font-size:9px}.vvo-notice-list,.vvo-balance-history-list{padding-right:13px;padding-left:13px}}
