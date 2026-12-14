@@ -1,4 +1,4 @@
-name: Temporary endpoint verification
+name: Temporary endpoint verification after Cloudflare proxy update
 
 on:
   push:
