@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-3">
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-7">
   <style>
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;background:#071629;color:#f5f8ff;font-family:"DM Sans",Arial,sans-serif}
@@ -37,7 +37,17 @@
     .vvps-home{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:#cfddf2;font-size:12px;font-weight:700;text-decoration:none}
     .vvps-home:hover{text-decoration:underline}
     @media(max-width:560px){.vvps-page{padding:24px 18px}.vvps-panel{margin-top:48px}.vvps-cards{grid-template-columns:1fr;gap:11px}.vvps-card{padding:18px}.vvps-brand img{width:47px;height:47px}}
-    @media(prefers-reduced-motion:reduce){.vvps-card{transition:none}}
+    .vvps-page{position:relative;isolation:isolate;overflow:hidden}
+    .vvps-page:before{content:"";position:absolute;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 25%,rgba(75,132,236,.13),transparent 35%),radial-gradient(ellipse at 80% 70%,rgba(208,170,91,.09),transparent 35%);animation:vvps-ambient 16s ease-in-out infinite alternate}
+    .vvps-brand{animation:vvps-rise .55s cubic-bezier(.2,.7,.25,1) both}
+    .vvps-panel{animation:vvps-rise .7s .08s cubic-bezier(.2,.7,.25,1) both}
+    .vvps-card{position:relative;overflow:hidden;animation:vvps-rise .58s cubic-bezier(.2,.7,.25,1) both}
+    .vvps-card:nth-child(1){animation-delay:.12s}.vvps-card:nth-child(2){animation-delay:.2s}.vvps-card:nth-child(3){animation-delay:.28s}
+    .vvps-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.07) 42%,transparent 60%);transform:translateX(-120%);transition:transform .7s ease}
+    .vvps-card:hover:after,.vvps-card:focus-visible:after{transform:translateX(120%)}
+    @keyframes vvps-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes vvps-ambient{from{transform:translate3d(-1%,-1%,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.04)}}
+    @media(prefers-reduced-motion:reduce){.vvps-card,.vvps-brand,.vvps-panel,.vvps-page:before{animation:none!important}.vvps-card:after{display:none}}
   </style>
 </head>
 <body>
@@ -50,21 +60,21 @@
       <section class="vvps-panel" aria-labelledby="vvps-title">
         <p class="vvps-eyebrow">Private operations</p>
         <h1 class="vvps-title" id="vvps-title">Select your <span>panel.</span></h1>
-        <p class="vvps-copy">Choose your assigned workspace. Employee panels show each person’s records and balance; Owner Access gives the account owner a company-wide view and reason-recorded balance controls. Every panel requires its own verified sign-in.</p>
+        <p class="vvps-copy">Choose the workspace assigned to you. Anas and Hammad get their own private records; the Owner workspace opens the company-wide dashboard only after Owner identity verification.</p>
         <div class="vvps-cards">
           <a class="vvps-card" href="q7m4k9.html">
             <span class="vvps-avatar" aria-hidden="true">H</span>
-            <span><strong>Hammad</strong><small>Open Hammad’s private workspace</small></span>
+            <span><strong>Hammad</strong><small>Private employee workspace · verified sign-in</small></span>
             <span class="vvps-arrow" aria-hidden="true">→</span>
           </a>
           <a class="vvps-card vvps-card-owner" href="o8r4v2.html">
             <span class="vvps-avatar" aria-hidden="true">O</span>
-            <span><strong>Owner Access</strong><small>Company history, balances, sales and 30% charge records</small></span>
+            <span><strong>Owner Access</strong><small>Ownership verification · Company-wide dashboard and complete history</small></span>
             <span class="vvps-arrow" aria-hidden="true">→</span>
           </a>
           <a class="vvps-card" href="p3x8v2.html">
             <span class="vvps-avatar" aria-hidden="true">A</span>
-            <span><strong>Anas</strong><small>Open Anas’s private workspace</small></span>
+            <span><strong>Anas</strong><small>Private employee workspace · verified sign-in</small></span>
             <span class="vvps-arrow" aria-hidden="true">→</span>
           </a>
         </div>
