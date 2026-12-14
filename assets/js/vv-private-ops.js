@@ -198,6 +198,8 @@
     employeeInitialNodes.forEach(function (node) { text(node, profile.display_name.charAt(0).toUpperCase()); });
     text(document.getElementById("workspace-welcome"), "Welcome back, " + profile.display_name + ".");
     currentUserId = profile.user_id;
+    window.__VVContentContext = { client: client, role: "employee", profile: profile };
+    window.dispatchEvent(new Event("vv-workspace-ready"));
     if (!loadedOnce) {
       await Promise.all([loadEntries(false), loadFinance(), refreshReferenceRate(), loadNotifications(false), loadBalanceHistory(false)]);
     }
