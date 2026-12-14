@@ -110,3 +110,44 @@
 @media(max-width:1150px){.vv-owner-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.vv-owner-balance-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.vv-owner-money-card,.vv-owner-table tbody tr,.vv-owner-refresh-icon{animation:none!important;transition:none!important}}
+
+
+/* Safe Reset & Maintenance zone */
+.vv-owner-reset-panel{border-color:#ecd8d6;box-shadow:0 10px 30px rgba(104,42,42,.055)}
+.vv-owner-reset-panel>.vvo-panel-head{background:linear-gradient(120deg,#fff,#fff8f7)}
+.vv-owner-reset-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid #efcfcc;border-radius:999px;background:#fff1ef;color:#a6443f;font-size:8px;font-weight:900;letter-spacing:.12em}
+.vv-owner-reset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px}
+.vv-owner-reset-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #e5eaf2;border-radius:16px;background:linear-gradient(145deg,#fff,#fafcff);animation:vv-workspace-rise .45s ease both}
+.vv-owner-reset-card:nth-child(2){animation-delay:.07s}.vv-owner-reset-card:nth-child(3){animation-delay:.14s}
+.vv-owner-reset-company{border-color:#efd4d1;background:linear-gradient(145deg,#fff,#fff7f6)}
+.vv-owner-reset-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#edf4ff;color:#245fb7;font-size:16px;font-weight:900}
+.vv-owner-reset-company .vv-owner-reset-icon{background:#ffe9e6;color:#a33e39}
+.vv-owner-reset-kicker{margin:17px 0 6px;color:#8795a7;font-size:8px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.vv-owner-reset-card h3{margin:0;color:#1c3551;font-family:Manrope,"DM Sans",sans-serif;font-size:17px;line-height:1.25;letter-spacing:-.035em}
+.vv-owner-reset-card>p:not(.vv-owner-reset-kicker){margin:10px 0 18px;color:#728399;font-size:10px;line-height:1.8;flex:1}
+.vv-owner-reset-button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:43px;padding:0 13px;border:1px solid #d6e3f4;border-radius:11px;background:linear-gradient(110deg,#f4f8ff,#eaf2ff);color:#245ba9;font-size:10px;font-weight:900;text-align:left;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.vv-owner-reset-button:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(22,65,120,.1);filter:saturate(1.1)}
+.vv-owner-reset-button-danger{border-color:#e9c4c0;background:linear-gradient(110deg,#fff1ef,#ffe3e0);color:#a13935}
+.vv-owner-reset-button-danger:hover{box-shadow:0 9px 20px rgba(143,43,39,.1)}
+.vv-owner-reset-button:disabled{opacity:.58;cursor:wait;transform:none;box-shadow:none}
+.vv-owner-reset-note{display:flex;align-items:flex-start;gap:11px;margin:0 16px;padding:13px;border:1px solid #f0e0c8;border-radius:12px;background:#fffaf1;color:#98702c}
+.vv-owner-reset-note>span{flex:0 0 auto;font-size:16px;line-height:1.3}
+.vv-owner-reset-note p{margin:0;color:#886c3e;font-size:9px;line-height:1.8}
+.vv-owner-reset-note strong{color:#70531d}
+.vv-owner-reset-status{min-height:18px;margin:12px 16px 16px;color:#74859a;font-size:9px;line-height:1.8}
+.vv-owner-reset-status.is-error{color:#b33b36}
+.vv-owner-reset-status.is-success{color:#187751}
+.vv-owner-reset-backdrop{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:rgba(5,13,27,.72);backdrop-filter:blur(9px);overflow:auto}
+.vv-owner-reset-backdrop.hidden{display:none!important}
+.vv-owner-reset-modal{position:relative;width:min(100%,515px);margin:auto;padding:30px;border:1px solid #efd2cf;border-radius:23px;background:linear-gradient(155deg,#fff,#fff8f7);box-shadow:0 35px 100px rgba(0,0,0,.32);animation:vv-owner-modal-in .22s ease-out}
+.vv-owner-reset-modal-kicker{color:#a33f3b}
+.vv-owner-reset-modal h2{margin:0;color:#642d2b;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(25px,4vw,32px);line-height:1.15;letter-spacing:-.045em}
+.vv-owner-reset-input{border-color:#e8c9c5;background:#fffdfd;text-transform:uppercase;letter-spacing:.06em}
+.vv-owner-reset-input:focus{border-color:#cf8079;box-shadow:0 0 0 4px rgba(177,62,54,.1)}
+.vv-owner-reset-modal-status{margin:10px 0 0;min-height:20px}
+.vv-owner-reset-confirm{width:auto;min-width:155px;flex:0 0 auto;justify-content:center}
+.vv-owner-reset-nav{color:#e7b8b4}
+.vv-owner-reset-nav.active{background:linear-gradient(100deg,#b64e4740,#b64e4710)!important;box-shadow:inset 3px 0 #e8877d!important;color:#fff!important}
+@media(max-width:1120px){.vv-owner-reset-grid{grid-template-columns:1fr}.vv-owner-reset-card{padding:17px}.vv-owner-reset-card>p:not(.vv-owner-reset-kicker){margin-bottom:14px}}
+@media(max-width:760px){.vv-owner-reset-grid{padding:10px}.vv-owner-reset-note{margin:0 10px}.vv-owner-reset-status{margin-right:10px;margin-left:10px}.vv-owner-reset-modal{padding:25px 19px}}
+@media(prefers-reduced-motion:reduce){.vv-owner-reset-card,.vv-owner-reset-modal{animation:none!important}.vv-owner-reset-button{transition:none!important}}
