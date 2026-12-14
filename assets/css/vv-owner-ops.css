@@ -1,0 +1,76 @@
+:root{--owner-navy:#0a1930;--owner-blue:#2d71e5;--owner-line:#e3eaf2;--owner-text:#18324f;--owner-muted:#75869a}
+.vv-owner-auth-hero{background:radial-gradient(circle at 10% 5%,rgba(214,164,68,.19),transparent 34%),radial-gradient(circle at 100% 86%,rgba(45,105,208,.3),transparent 38%),linear-gradient(148deg,#07142a,#0c2748 58%,#0a1930)}
+.vv-owner-avatar{background:linear-gradient(145deg,#ffe7ad,#fbc66a)!important;color:#68460d!important}
+.vv-owner-app .vvo-sidebar{background:linear-gradient(180deg,#09172c,#0b2340)}
+.vv-owner-app .vvo-nav-link span{display:inline-grid;place-items:center;width:19px;height:19px;font-size:15px}
+.vv-owner-app .vvo-nav-link.active{background:linear-gradient(100deg,#c99d4b2c,#c99d4b0d);box-shadow:inset 3px 0 #e4b75d}
+.vv-owner-app .vvo-nav-link:hover{color:#fff}
+.vv-owner-refresh-icon{font-size:18px;line-height:1}
+.vv-owner-load-status{margin:-4px 0 17px;color:#72849a;font-size:10px;line-height:1.7}
+.vv-owner-stats{margin-bottom:17px}
+.vv-owner-stat-currency{font-size:clamp(18px,1.7vw,27px)!important;letter-spacing:-.04em!important}
+.vv-owner-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 24px}
+.vv-owner-money-card{min-width:0;position:relative;overflow:hidden;padding:20px;border:1px solid #e2e9f1;border-radius:17px;background:#fff;box-shadow:0 7px 24px rgba(17,42,76,.045)}
+.vv-owner-money-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:#dfe8f5}
+.vv-owner-employee-card:before{background:linear-gradient(90deg,#276be6,#73a4ff)}
+.vv-owner-company-card:before{background:linear-gradient(90deg,#16815d,#65c09a)}
+.vv-owner-fee-card:before{background:linear-gradient(90deg,#b77b1b,#f4c56c)}
+.vv-owner-money-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#78899e;font-size:9px;font-weight:900;letter-spacing:.1em}
+.vv-owner-avatar-small,.vv-owner-money-symbol{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:#edf4ff;color:#2867c8;font-size:12px;font-weight:900;letter-spacing:0}
+.vv-owner-company-card .vv-owner-money-symbol{background:#eaf8f1;color:#167954}
+.vv-owner-fee-card .vv-owner-money-symbol{background:#fff4df;color:#9d6712;font-size:9px}
+.vv-owner-money-value{margin:13px 0 5px;color:#102844;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(27px,3vw,38px);font-weight:900;line-height:1.1;letter-spacing:-.055em;overflow-wrap:anywhere}
+.vv-owner-money-card>p{margin:7px 0 0;color:#7e8da0;font-size:10px;line-height:1.7}
+.vv-owner-adjust-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid #edf1f6}
+.vv-owner-adjust-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 12px;border-radius:10px;font-size:10px;font-weight:900;transition:transform .16s,box-shadow .16s}
+.vv-owner-adjust-buttons button:hover{transform:translateY(-1px);box-shadow:0 5px 13px #18324f12}
+.vv-owner-adjust-buttons button:disabled{opacity:.55;cursor:wait;transform:none}
+.vv-owner-add{border:1px solid #c7e9d8;background:#edf9f2;color:#14774f}
+.vv-owner-deduct{border:1px solid #f1d2cf;background:#fff3f1;color:#a13d3d}
+.vv-owner-dual-value{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
+.vv-owner-dual-value div{min-width:0;padding:12px;border:1px solid #e8eef5;border-radius:11px;background:#f8fafd}
+.vv-owner-dual-value small{display:block;margin-bottom:8px;color:#7a8b9f;font-size:9px;line-height:1.5}
+.vv-owner-dual-value strong{display:block;color:#17314d;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(16px,1.8vw,22px);font-weight:900;letter-spacing:-.035em;overflow-wrap:anywhere}
+.vv-owner-card-foot{display:block;margin-top:13px;color:#8797a9;font-size:9px;line-height:1.65}
+.vv-owner-panel{margin:0 0 22px;scroll-margin-top:20px}
+.vv-owner-table-wrap{width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.vv-owner-table{width:100%;border-collapse:separate;border-spacing:0;min-width:860px}
+.vv-owner-table th{padding:12px 13px;background:#f7f9fc;border-bottom:1px solid #e6edf4;color:#7a8a9d;font-size:8px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;text-align:left;white-space:nowrap}
+.vv-owner-table td{padding:13px;border-bottom:1px solid #edf1f6;color:#536980;font-size:9px;line-height:1.65;vertical-align:top;max-width:230px;overflow-wrap:anywhere}
+.vv-owner-table tbody tr:hover td{background:#fbfdff}
+.vv-owner-table tbody tr:last-child td{border-bottom:0}
+.vv-owner-table td strong{display:block;color:#213e5b;font-size:10px;font-weight:900}
+.vv-owner-table td small{display:block;margin-top:3px;color:#8797a9;font-size:8px}
+.vv-owner-table .vv-owner-empty{padding:28px;text-align:center;color:#8a99aa}
+.vv-owner-table .vv-owner-number{color:#193a5a;font-weight:900;white-space:nowrap}
+.vv-owner-table .vv-owner-good{color:#137b53;font-weight:900}
+.vv-owner-table .vv-owner-bad{color:#aa403c;font-weight:900}
+.vv-owner-pill{display:inline-block;padding:5px 7px;border-radius:7px;background:#edf4ff;color:#2b62b3;font-size:8px;font-weight:900;white-space:nowrap}
+.vv-owner-pill.is-complete{background:#eaf8f1;color:#177651}
+.vv-owner-pill.is-pending{background:#fff4df;color:#956411}
+.vv-owner-pill.is-deleted{background:#fbeceb;color:#a24542}
+.vv-owner-controls{gap:10px}
+.vv-owner-controls .vvo-search{padding-left:12px}
+.vv-owner-controls .vvo-filter{max-width:190px}
+.vv-owner-modal-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(5,16,31,.65);backdrop-filter:blur(7px);overflow:auto}
+.vv-owner-modal-backdrop.hidden{display:none!important}
+.vv-owner-modal{position:relative;width:min(100%,510px);margin:auto;padding:29px;border:1px solid #e1e8f1;border-radius:23px;background:#fff;box-shadow:0 30px 90px rgba(0,0,0,.25);animation:vv-owner-modal-in .18s ease-out}
+@keyframes vv-owner-modal-in{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.vv-owner-modal-close{position:absolute;top:15px;right:15px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #e1e8f0;border-radius:10px;background:#f7f9fc;color:#51677f;font-size:21px}
+.vv-owner-modal .vvo-kicker{margin-right:35px}
+.vv-owner-modal h2{margin:0;color:#152f4b;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(24px,4vw,31px);line-height:1.15;letter-spacing:-.045em}
+.vv-owner-modal-help{margin:11px 0 19px;color:#708198;font-size:11px;line-height:1.8}
+.vv-owner-modal form .vvo-field-label{margin-top:16px}
+.vv-owner-reason{display:block;width:100%;min-height:110px;padding:13px 14px;border:1px solid #dce5ef;border-radius:12px;background:#fbfdff;color:#172d46;font:inherit;font-size:12px;line-height:1.65;resize:vertical}
+.vv-owner-reason:focus{border-color:#75a5f7;outline:0;box-shadow:0 0 0 4px #276be61a}
+.vv-owner-modal-status{min-height:19px;margin:10px 0 0;color:#708198;font-size:10px;line-height:1.6}
+.vv-owner-modal-status.is-error{color:#b23b3b}
+.vv-owner-modal-status.is-success{color:#14774f}
+.vv-owner-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:13px}
+.vv-owner-cancel{min-height:46px;padding:0 16px;border:1px solid #dce5ef;border-radius:12px;background:#fff;color:#425b75;font-size:11px;font-weight:900}
+.vv-owner-confirm{width:auto;min-width:155px;margin-top:0;padding:0 17px}
+.vv-owner-confirm:disabled{opacity:.6;cursor:wait}
+@media(max-width:1150px){.vv-owner-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vv-owner-money-value{font-size:31px}}
+@media(max-width:760px){.vv-owner-balance-grid{grid-template-columns:1fr}.vv-owner-dual-value strong{font-size:19px}.vv-owner-table{min-width:810px}.vv-owner-modal{padding:24px 20px}}
+@media(max-width:430px){.vv-owner-stats{grid-template-columns:1fr 1fr}.vv-owner-dual-value{grid-template-columns:1fr}.vv-owner-adjust-buttons button{flex:1}.vv-owner-modal-actions{flex-direction:column-reverse}.vv-owner-modal-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.vv-owner-modal{animation:none}.vv-owner-adjust-buttons button{transition:none}}
