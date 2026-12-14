@@ -32,8 +32,29 @@
   function scopeName(value) {
     return ({ anas: "Anas only", hammad: "Hammad only", both: "Both · shared" })[value] || "Shared";
   }
-  function typeName(value) {
-    return ({ account: "Account", message: "Custom message", content: "Custom content" })[value] || "Content";
+  function typeName(value, platform) {
+    if (value === "account") {
+      return ({ facebook: "Facebook Account", instagram: "Instagram Account", google: "Google / Gmail Account", tiktok: "TikTok Account", x: "X / Twitter Account", other: "Other Account" })[platform || "other"] || "Account";
+    }
+    return ({ message: "Custom message", content: "Custom content" })[value] || "Content";
+  }
+  function platformTitle(value) {
+    return ({
+      facebook_account: "Facebook Account",
+      instagram_account: "Instagram Account",
+      google_account: "Google / Gmail Account",
+      tiktok_account: "TikTok Account",
+      x_account: "X / Twitter Account",
+      other_account: "Other Account",
+      message: "Custom Message",
+      content: "Custom Content"
+    })[value] || "New Content";
+  }
+  function itemTypeFromSelection(value) {
+    return String(value || "").endsWith("_account") ? "account" : value;
+  }
+  function platformFromSelection(value) {
+    return String(value || "").endsWith("_account") ? String(value).slice(0, -8) : "other";
   }
   function dateText(value) {
     if (!value) return "Not recorded";
@@ -91,7 +112,7 @@
           '<label class="vvci-label" for="vvci-title">Title</label>' +
           '<input class="vvci-input" id="vvci-title" maxlength="180" required placeholder="e.g. Facebook account #1">' +
           '<div class="vvci-form-grid">' +
-            '<div><label class="vvci-label" for="vvci-type">What are you adding?</label><select class="vvci-input" id="vvci-type"><option value="account">Account</option><option value="message">Custom Message</option><option value="content">Custom Content</option></select></div>' +
+            '<div><label class="vvci-label" for="vvci-type">What are you adding?</label><select class="vvci-input" id="vvci-type"><option value="facebook_account">Facebook Account</option><option value="instagram_account">Instagram Account</option><option value="google_account">Google / Gmail Account</option><option value="tiktok_account">TikTok Account</option><option value="x_account">X / Twitter Account</option><option value="other_account">Other Account</option><option value="message">Custom Message</option><option value="content">Custom Content</option></select></div>' +
             '<div><label class="vvci-label" for="vvci-scope">Show in which panel?</label><select class="vvci-input" id="vvci-scope"><option value="both">Both · shared and status syncs</option><option value="anas">Anas only</option><option value="hammad">Hammad only</option></select></div>' +
           '</div>' +
           '<div id="vvci-body-wrap"><label class="vvci-label" for="vvci-body">Message / content</label><textarea class="vvci-input vvci-textarea" id="vvci-body" rows="5" maxlength="20000" placeholder="Write the content that should appear in the assigned panel…"></textarea></div>' +
@@ -121,7 +142,21 @@
       }
       addEditorField("", "", "text");
     });
-    q("#vvci-type", modal).addEventListener("change", updateEditorType);
+    q("#vvci-type", modal).addEventListener("change", function () {
+      var titleNode = q("#vvci-title", modal);
+      var oldDefault = modal.dataset.defaultTitle || "";
+      var nextDefault = platformTitle(this.value);
+      if (!titleNode.value.trim() || titleNode.value === oldDefault) titleNode.value = nextDefault;
+      modal.dataset.defaultTitle = nextDefault;
+      updateEditorType();
+    });
+    editorFields.addEventListener("click", function (event) {
+      var removeButton = event.target.closest(".vvci-remove-field");
+      if (removeButton) {
+        var row = removeButton.closest(".vvci-editor-field");
+        if (row) row.remove();
+      }
+    });
     modalForm.addEventListener("submit", submitEditor);
   }
 
@@ -139,7 +174,7 @@
 
   function updateEditorType() {
     if (!modal) return;
-    var account = q("#vvci-type", modal).value === "account";
+    var account = itemTypeFromSelection(q("#vvci-type", modal).value) === "account";
     q("#vvci-body-wrap", modal).classList.toggle("hidden", account);
     q("#vvci-fields-wrap", modal).classList.toggle("hidden", !account);
     if (account && !qa(".vvci-editor-field", editorFields).length) {
@@ -154,8 +189,11 @@
     ensureModal();
     var row = item || {};
     q("#vvci-item-id", modal).value = row.id || "";
-    q("#vvci-title", modal).value = row.title || "";
-    q("#vvci-type", modal).value = row.item_type || "account";
+    var selection = row.item_type === "account" ? ((row.account_platform || "facebook") + "_account") : (row.item_type || "facebook_account");
+    var defaultTitle = platformTitle(selection);
+    q("#vvci-title", modal).value = row.title || defaultTitle;
+    q("#vvci-type", modal).value = selection;
+    modal.dataset.defaultTitle = defaultTitle;
     q("#vvci-scope", modal).value = row.target_scope || "both";
     q("#vvci-body", modal).value = row.body || "";
     q("#vvci-expiry", modal).value = expiryValue(row.expires_at);
@@ -186,7 +224,9 @@
     event.preventDefault();
     if (!isOwner() || busy) return;
     var itemId = q("#vvci-item-id", modal).value || null;
-    var itemType = q("#vvci-type", modal).value;
+    var selectedType = q("#vvci-type", modal).value;
+    var itemType = itemTypeFromSelection(selectedType);
+    var accountPlatform = platformFromSelection(selectedType);
     var fields = [];
     if (itemType === "account") {
       qa(".vvci-editor-field", editorFields).forEach(function (row) {
@@ -226,6 +266,7 @@
         p_title: q("#vvci-title", modal).value.trim(),
         p_item_type: itemType,
         p_target_scope: q("#vvci-scope", modal).value,
+        p_platform: accountPlatform,
         p_body: body,
         p_fields: fields,
         p_expires_at: expiresAt
@@ -266,8 +307,8 @@
     var owner = isOwner();
     var archived = effectivelyArchived(item);
     var status = item.status || "available";
-    var statusText = statusName(status);
-    if (item.item_type !== "account" && status === "available") statusText = archived ? "Expired" : "Active";
+    var statusText = archived ? (item.removed_at ? "Removed" : "Expired") : statusName(status);
+    if (item.item_type !== "account" && status === "available") statusText = archived ? (item.removed_at ? "Removed" : "Expired") : "Active";
     var bookedInfo = item.booked_by_name ? '<span class="vvci-booking-note">Login by ' + esc(item.booked_by_name) + '</span>' : "";
     var fieldHtml = "";
     if (item.item_type === "account") {
@@ -307,7 +348,7 @@
     }
 
     return '<article class="vvci-card' + (archived ? ' is-archived' : '') + '" data-vvci-card="' + esc(item.id) + '">' +
-      '<div class="vvci-card-head"><div class="vvci-card-title-wrap"><div class="vvci-card-kickers"><span class="vvci-type-tag">' + esc(typeName(item.item_type)) + '</span><span class="vvci-target-tag">' + esc(scopeName(item.target_scope)) + '</span></div><h3>' + esc(item.title) + '</h3><p class="vvci-meta">Added ' + esc(dateText(item.created_at)) + ' · Last update ' + esc(dateText(item.updated_at)) + '</p></div>' +
+      '<div class="vvci-card-head"><div class="vvci-card-title-wrap"><div class="vvci-card-kickers"><span class="vvci-type-tag">' + esc(typeName(item.item_type, item.account_platform)) + '</span><span class="vvci-target-tag">' + esc(scopeName(item.target_scope)) + '</span></div><h3>' + esc(item.title) + '</h3><p class="vvci-meta">Added ' + esc(dateText(item.created_at)) + ' · Last update ' + esc(dateText(item.updated_at)) + '</p></div>' +
       '<div class="vvci-card-status"><span class="' + statusClass(archived ? "expired" : status) + '">' + esc(statusText) + '</span>' + bookedInfo + (item.expires_at ? '<span class="vvci-expires">Expiry: ' + esc(dateText(item.expires_at)) + '</span>' : '') + '</div></div>' +
       fieldHtml + noteHtml +
       (owner ? '<div class="vvci-owner-meta">Last changed by <strong>' + esc(item.updated_by_name || "Owner") + '</strong></div>' : '') +
