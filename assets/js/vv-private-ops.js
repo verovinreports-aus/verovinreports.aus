@@ -205,6 +205,7 @@
       notificationTimer = window.setInterval(function () {
         loadNotifications(true);
         loadBalanceHistory(true);
+        loadFinance();
       }, 20000);
     }
   }
