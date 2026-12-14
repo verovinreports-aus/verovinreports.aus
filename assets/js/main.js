@@ -145,8 +145,7 @@
     }).then(function (response) {
       return response.json().then(function (result) {
         if (!response.ok || !result || result.success !== true) {
-          var message = result && (result.message || (result.body && result.body.message));
-          throw new Error(message || "The submission was not accepted.");
+          throw new Error("We couldn't send your submission right now. Please try again.");
         }
         return result;
       });
