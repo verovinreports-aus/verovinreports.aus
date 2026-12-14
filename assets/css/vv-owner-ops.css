@@ -86,3 +86,27 @@
 .vv-owner-load-status.is-error{color:#b23b3b}
 .vv-owner-confirm.is-deduct{background:linear-gradient(110deg,#cc5a55,#a43636)}
 .vv-owner-confirm.is-add{background:linear-gradient(110deg,#2c7af0,#1556c5)}
+
+
+/* Owner overview — separate 30% ledger and 35% employee-view calculations */
+.vv-owner-balance-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.vv-owner-money-card{animation:vv-workspace-rise .54s cubic-bezier(.2,.7,.25,1) both;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.vv-owner-money-card:nth-child(2){animation-delay:.06s}
+.vv-owner-money-card:nth-child(3){animation-delay:.12s}
+.vv-owner-money-card:nth-child(4){animation-delay:.18s}
+.vv-owner-money-card:nth-child(5){animation-delay:.24s}
+.vv-owner-money-card:nth-child(6){animation-delay:.3s}
+.vv-owner-money-card:hover{transform:translateY(-3px);box-shadow:0 17px 38px rgba(17,42,76,.09);border-color:#c8d8ec}
+.vv-owner-employee-fee-card{background:linear-gradient(145deg,#fff,#fff9ee)}
+.vv-owner-employee-fee-card:before{background:linear-gradient(90deg,#c39235,#f5d78c)}
+.vv-owner-employee-view-company-card{background:linear-gradient(145deg,#fff,#f1fbf6)}
+.vv-owner-employee-view-company-card:before{background:linear-gradient(90deg,#137c59,#78d4ac)}
+.vv-owner-employee-fee-card .vv-owner-money-symbol{background:#fff3d8;color:#96620b}
+.vv-owner-employee-view-company-card .vv-owner-money-symbol{background:#e6f8ef;color:#147954}
+.vv-owner-table tbody tr{transition:background .18s ease}
+.vv-owner-table tbody tr:hover td{background:#f5f9ff}
+.vv-owner-refresh-icon{display:inline-block;transition:transform .2s ease}
+.is-refreshing .vv-owner-refresh-icon{animation:vvoRefreshSpin .7s linear infinite}
+@media(max-width:1150px){.vv-owner-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.vv-owner-balance-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.vv-owner-money-card,.vv-owner-table tbody tr,.vv-owner-refresh-icon{animation:none!important;transition:none!important}}
