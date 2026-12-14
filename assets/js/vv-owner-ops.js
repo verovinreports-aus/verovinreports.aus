@@ -99,6 +99,20 @@
     }
   }
 
+  function friendlyOwnerSignInError(error) {
+    var message = String(error && error.message || "");
+    if (/Owner access code was not accepted/i.test(message)) {
+      return "Owner access code was not accepted. Check it and try again.";
+    }
+    if (/not authorised for Owner Access/i.test(message)) {
+      return "This account is not enabled for Owner Access. Contact the site owner.";
+    }
+    if (/could not connect|could not be loaded|failed to fetch|network/i.test(message)) {
+      return "Secure sign-in is temporarily unavailable. Check your connection and try again.";
+    }
+    return "Owner sign-in could not be completed. Check your access code and try again. If it continues, refresh the page.";
+  }
+
   function setAuthStatus(message, isError) {
     if (!authStatus) return;
     authStatus.className = "vvo-auth-status" + (isError ? " is-error" : "");
@@ -708,7 +722,7 @@
       await showApp(profile);
       setAuthStatus("", false);
     } catch (error) {
-      setAuthStatus(error && error.message ? error.message : "Owner access could not be verified. Try again shortly.", true);
+      setAuthStatus(friendlyOwnerSignInError(error), true);
     } finally {
       setAuthBusy(false);
     }
