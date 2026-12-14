@@ -2,7 +2,7 @@
   "use strict";
 
   var SUPABASE_URL = "https://nqhlvwjljcgazrygycfn.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQ";
+  var SUPABASE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQG";
   var OWNER_EMAIL = "verovin.owner.access@gmail.com";
   var PAGE_SIZE = 50;
   var client = null;
