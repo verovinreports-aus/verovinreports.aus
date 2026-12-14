@@ -327,6 +327,18 @@
     }).join("");
   }
 
+  function renderSubmittedDetails(details) {
+    if (!details || typeof details !== "object" || Array.isArray(details)) return "";
+    var keys = Object.keys(details);
+    if (!keys.length) return "";
+    var rows = keys.map(function (key) {
+      var value = details[key];
+      var shown = value && typeof value === "object" ? JSON.stringify(value) : String(value == null ? "" : value);
+      return '<div><span>' + escapeHtml(key.replace(/_/g, " ")) + '</span><strong>' + escapeHtml(shown || "Not supplied") + '</strong></div>';
+    }).join("");
+    return '<details class="vv-owner-entry-detail"><summary>All submitted fields (' + keys.length + ')</summary><div class="vv-owner-entry-detail-grid">' + rows + '</div></details>';
+  }
+
   function renderEntries() {
     if (!entriesBody) return;
     var query = String(entrySearch ? entrySearch.value : "").trim().toLowerCase();
@@ -363,7 +375,7 @@
         '<td>' + escapeHtml(vehicle || "Vehicle details not supplied") + (entry.company_name ? '<small>' + escapeHtml(entry.company_name) + '</small>' : '') + '</td>' +
         '<td>' + escapeHtml(entry.order_reference || "No reference") + '<small>' + escapeHtml(formatAud(entry.amount_aud) + " " + (entry.currency || "AUD")) + '</small></td>' +
         '<td>' + escapeHtml(typeLabel(entry.form_type)) + (entry.enquiry_type ? '<small>' + escapeHtml(entry.enquiry_type) + '</small>' : '') + '</td>' +
-        '<td><span class="vv-owner-pill ' + status.className + '">' + escapeHtml(status.label) + '</span>' + (entry.payment_confirmed_at ? '<small>Confirmed ' + escapeHtml(formatDate(entry.payment_confirmed_at)) + '</small>' : '') + (entry.message ? '<details class="vv-owner-entry-detail"><summary>View message / notes</summary><p>' + escapeHtml(entry.message) + '</p></details>' : '') + '</td>' +
+        '<td><span class="vv-owner-pill ' + status.className + '">' + escapeHtml(status.label) + '</span>' + (entry.payment_confirmed_at ? '<small>Confirmed ' + escapeHtml(formatDate(entry.payment_confirmed_at)) + '</small>' : '') + (entry.message ? '<details class="vv-owner-entry-detail"><summary>View message / notes</summary><p>' + escapeHtml(entry.message) + '</p></details>' : '') + renderSubmittedDetails(entry.details) + '</td>' +
         '<td>' + escapeHtml(confirmedEmployee(entry)) + (entry.deleted_by_name ? '<small>Hidden by ' + escapeHtml(entry.deleted_by_name) + '</small>' : '') + '</td>' +
       '</tr>';
     }).join("");
