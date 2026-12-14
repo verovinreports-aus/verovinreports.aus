@@ -273,6 +273,9 @@
     try {
       await loadProfiles();
       await Promise.all([loadSummary(), loadEntries(false), loadSales(false), loadAdjustments(false)]);
+      renderEntries();
+      renderSales();
+      renderAdjustments();
       setOwnerLoadStatus("Company data refreshed · " + formatDate(new Date().toISOString()), false);
     } catch (error) {
       setOwnerLoadStatus(error && error.message ? error.message : "Some company data could not be loaded. Use Refresh all to retry.", true);
