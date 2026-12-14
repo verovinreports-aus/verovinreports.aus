@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-6">
-  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-3">
-  <script src="assets/js/vv-owner-ops.js?v=20261214-5" defer></script>
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-7">
+  <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261214-4">
+  <script src="assets/js/vv-owner-ops.js?v=20261214-6" defer></script>
 </head>
 <body data-owner-target="Owner">
   <section class="vvo-auth" id="auth-screen">
@@ -26,7 +26,7 @@
       <div class="vvo-hero-copy">
         <p class="vvo-kicker">Owner access</p>
         <h1>Every order.<br><span>Every balance.</span></h1>
-        <p>A company-wide view of customer requests, completed sales, employee balances, balance changes and recorded 30% withdrawal charges.</p>
+        <p>A company-wide view of every request and sale, employee balances, audit history, the 30% Owner ledger and a separate 35% employee-view calculation.</p>
         <div class="vvo-benefits">
           <div class="vvo-benefit"><span class="vvo-check">✓</span>All requests and sale history in one place</div>
           <div class="vvo-benefit"><span class="vvo-check">↗</span>Reason-required balance additions and deductions</div>
@@ -94,7 +94,7 @@
         <div>
           <p class="vvo-kicker">Company overview</p>
           <h1 id="owner-welcome">Owner dashboard</h1>
-          <p>All entries, sales by employee, live calculated balances and the 30% charge ledger. Times are displayed in Sydney time.</p>
+          <p>All entries, sales by employee, live balances, separate 30% and 35% calculations and a complete adjustment history. Times are displayed in Sydney time.</p>
         </div>
       </section>
       <div id="owner-toast" class="vvo-toast" role="status" aria-live="polite" aria-hidden="true"></div>
@@ -133,10 +133,22 @@
           <small class="vv-owner-card-foot" id="owner-last-rate">Exchange rate will appear after the first completed sale.</small>
         </article>
         <article class="vv-owner-money-card vv-owner-fee-card">
-          <div class="vv-owner-money-top"><span>30% TAX / WITHDRAWAL CHARGE</span><span class="vv-owner-money-symbol">30%</span></div>
+          <div class="vv-owner-money-top"><span>30% OWNER LEDGER CHARGE</span><span class="vv-owner-money-symbol">30%</span></div>
           <div class="vv-owner-dual-value"><div><small>Total charged in AUD</small><strong id="owner-fees-aud">A$0.00</strong></div><div><small>PKR equivalent</small><strong id="owner-fees-pkr">PKR 0</strong></div></div>
-          <p>Calculated and stored per completed order; the existing ledger records this as a withdrawal charge, not a separately verified statutory tax.</p>
+          <p>Calculated and stored per completed order for the Owner ledger. This is kept separate from the employee-view 35% allocation.</p>
           <small class="vv-owner-card-foot" id="owner-fees-count">0 fee records · no confirmed sales yet</small>
+        </article>
+        <article class="vv-owner-money-card vv-owner-employee-fee-card">
+          <div class="vv-owner-money-top"><span>35% TAX & CHARGES · EMPLOYEE VIEW</span><span class="vv-owner-money-symbol">35%</span></div>
+          <div class="vv-owner-dual-value"><div><small>Total in AUD</small><strong id="owner-employee-view-charges-aud">A$0.00</strong></div><div><small>PKR equivalent</small><strong id="owner-employee-view-charges-pkr">PKR 0</strong></div></div>
+          <p>Separate 35% calculation shown on Anas and Hammad's panels. It does not overwrite the Owner's 30% ledger.</p>
+          <small class="vv-owner-card-foot" id="owner-employee-view-charges-count">0 completed sales · employee-view allocation</small>
+        </article>
+        <article class="vv-owner-money-card vv-owner-employee-view-company-card">
+          <div class="vv-owner-money-top"><span>COMPANY BALANCE · 35% VIEW</span><span class="vv-owner-money-symbol">35%</span></div>
+          <div class="vv-owner-dual-value"><div><small>Australian dollars</small><strong id="owner-employee-view-company-aud">A$0.00</strong></div><div><small>Pakistani rupees</small><strong id="owner-employee-view-company-pkr">PKR 0</strong></div></div>
+          <p>Separate employee-display balance after the 35% charge and PKR 2,000 reward per confirmed sale.</p>
+          <small class="vv-owner-card-foot">Owner company balance above remains calculated after the 30% ledger charge.</small>
         </article>
       </section>
 
@@ -144,8 +156,8 @@
         <header class="vvo-panel-head"><div><h2>All sales history</h2><p>Every completed sale is attributed to the employee who confirmed the matching payment.</p></div><span class="vvo-live" id="owner-sales-count">0 sales</span></header>
         <div class="vv-owner-table-wrap">
           <table class="vv-owner-table">
-            <thead><tr><th>Confirmed (Sydney)</th><th>Employee</th><th>Customer / vehicle</th><th>Order reference</th><th>Gross</th><th>30% charge</th><th>Employee reward</th><th>Company net</th></tr></thead>
-            <tbody id="owner-sales-table"><tr><td colspan="8" class="vv-owner-empty">Sales history will appear here after a payment is confirmed.</td></tr></tbody>
+            <thead><tr><th>Confirmed (Sydney)</th><th>Employee</th><th>Customer / vehicle</th><th>Order reference</th><th>Gross</th><th>30% Owner charge</th><th>35% employee-view charge</th><th>Employee reward</th><th>Company net after 30%</th><th>Company net after 35%</th></tr></thead>
+            <tbody id="owner-sales-table"><tr><td colspan="10" class="vv-owner-empty">Sales history will appear here after a payment is confirmed.</td></tr></tbody>
           </table>
         </div>
         <div class="vvo-more-row"><button class="vvo-more hidden" type="button" id="owner-load-more-sales">Load older sales</button></div>
