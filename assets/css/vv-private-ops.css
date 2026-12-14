@@ -352,3 +352,35 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,231,252,.45),transpar
 .vvo-history-copy p{margin:5px 0;color:#60758b;font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .vvo-history-copy small{display:block;color:#8a99aa;font-size:8px;line-height:1.7}
 @media(max-width:560px){.vvo-notice-top{display:block}.vvo-notice-top time{display:block;margin-top:4px;text-align:left}.vvo-history-amount{flex-basis:104px;font-size:9px}.vvo-notice-list,.vvo-balance-history-list{padding-right:13px;padding-left:13px}}
+
+
+/* Vero Vin private operations — refined motion and 35% employee view */
+@keyframes vv-workspace-rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vv-workspace-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes vv-live-glow{0%,100%{box-shadow:0 0 0 0 rgba(34,165,107,.16)}50%{box-shadow:0 0 0 5px rgba(34,165,107,0)}}
+@keyframes vv-soft-shimmer{from{transform:translateX(-135%)}to{transform:translateX(135%)}}
+.vvo-auth-card{animation:vv-workspace-rise .62s cubic-bezier(.2,.7,.25,1) both}
+.vvo-hero:after{animation:vv-workspace-orbit 90s linear infinite}
+.vvo-heading{animation:vv-workspace-rise .48s cubic-bezier(.2,.7,.25,1) both}
+.vvo-stat,.vvo-finance-card,.vvo-panel{animation:vv-workspace-rise .52s cubic-bezier(.2,.7,.25,1) both}
+.vvo-stat:nth-child(2),.vvo-finance-card:nth-child(2){animation-delay:.06s}
+.vvo-stat:nth-child(3),.vvo-finance-card:nth-child(3){animation-delay:.12s}
+.vvo-stat:nth-child(4){animation-delay:.18s}
+.vvo-live i{animation:vv-live-glow 2.4s ease-in-out infinite}
+.vvo-finance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vvo-tax-fee-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff,#fffaf0)}
+.vvo-tax-fee-card:before{background:linear-gradient(90deg,#b77b1b,#f4c56c)}
+.vvo-tax-fee-card .vvo-finance-shared{border:1px solid #f0dcae;background:#fff5dd;color:#91610f}
+.vvo-finance-card,.vvo-stat{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.vvo-finance-card:hover,.vvo-stat:hover{transform:translateY(-3px);box-shadow:0 15px 34px rgba(17,42,76,.09);border-color:#cbdcf2}
+.vvo-entry,.vvo-sale-row,.vvo-notice,.vvo-balance-history-row{animation:vv-workspace-rise .36s ease both}
+.vvo-nav-link,.vvo-refresh,.vvo-more,.vvo-logout{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.vvo-nav-link:hover,.vvo-more:hover,.vvo-refresh:hover{transform:translateY(-1px)}
+.vvo-refresh.is-refreshing svg{animation:vvoRefreshSpin .7s linear infinite}
+.vvo-sales-empty{background:radial-gradient(circle at 50% 0%,rgba(51,117,222,.06),transparent 60%)}
+@media(max-width:1150px){.vvo-finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.vvo-finance-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  .vvo-auth-card,.vvo-hero:after,.vvo-heading,.vvo-stat,.vvo-finance-card,.vvo-panel,.vvo-entry,.vvo-sale-row,.vvo-notice,.vvo-balance-history-row,.vvo-live i{animation:none!important}
+  .vvo-finance-card,.vvo-stat,.vvo-nav-link,.vvo-refresh,.vvo-more,.vvo-logout{transition:none!important}
+}
