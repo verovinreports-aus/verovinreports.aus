@@ -1,0 +1,30 @@
+name: Temporary HTTPS certificate recheck
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/vv-https-diagnostic-2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  endpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Test root and www HTTP/TLS
+        shell: bash
+        run: |
+          set +e
+          for url in \
+            http://verovinreports.dpdns.org/ \
+            https://verovinreports.dpdns.org/ \
+            http://www.verovinreports.dpdns.org/ \
+            https://www.verovinreports.dpdns.org/; do
+            echo "===== $url ====="
+            curl -ILsS --max-time 18 --connect-timeout 7 "$url" -o /dev/null -w 'final_url=%{url_effective}\nhttp_code=%{http_code}\nremote_ip=%{remote_ip}\nssl_verify_result=%{ssl_verify_result}\n' 2>&1
+            echo
+          done
