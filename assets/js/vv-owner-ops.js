@@ -20,6 +20,8 @@
   var entryOffset = 0;
   var salesOffset = 0;
   var adjustmentOffset = 0;
+  var liveRefreshBusy = false;
+  var ownerRefreshTimer = null;
 
   var authScreen = document.getElementById("auth-screen");
   var appScreen = document.getElementById("app-screen");
@@ -169,7 +171,9 @@
     authScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
     text(document.getElementById("owner-welcome"), "Welcome back, " + profile.display_name + ".");
-    return loadOwnerData();
+    return loadOwnerData().then(function () {
+      if (!ownerRefreshTimer) ownerRefreshTimer = window.setInterval(refreshOwnerLiveData, 20000);
+    });
   }
 
   function setOwnerLoadStatus(message, isError) {
@@ -282,6 +286,50 @@
       setToast(error && error.message ? error.message : "Company data could not be loaded.", true);
     } finally {
       dataBusy = false;
+    }
+  }
+
+  function mergeNewestRows(existing, latest, timeField) {
+    var byId = new Map();
+    (latest || []).forEach(function (row) { byId.set(row.id, row); });
+    (existing || []).forEach(function (row) { if (!byId.has(row.id)) byId.set(row.id, row); });
+    return Array.from(byId.values()).sort(function (a, b) {
+      return new Date(b[timeField] || 0).getTime() - new Date(a[timeField] || 0).getTime();
+    });
+  }
+
+  async function refreshOwnerLiveData() {
+    if (!client || !currentProfile || dataBusy || liveRefreshBusy || adjustBusy) return;
+    if (modalBackdrop && !modalBackdrop.classList.contains("hidden")) return;
+    liveRefreshBusy = true;
+    try {
+      var results = await Promise.all([
+        client.from("vr_customer_entries")
+          .select("id,created_at,form_type,order_reference,customer_name,customer_email,customer_phone,registration_or_vin,vehicle_type,vehicle_name,enquiry_type,message,company_name,country,street_address,city,state,postcode,amount_aud,currency,payment_status,details,payment_confirmed_at,payment_confirmed_by,deleted_at,deleted_by_name")
+          .order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1),
+        client.from("vr_sales_ledger")
+          .select("id,entry_id,confirmed_by,confirmed_by_name,confirmed_at,order_reference,customer_name,customer_email,vehicle_name,registration_or_vin,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_percent,withdrawal_fee_aud,withdrawal_fee_pkr,net_after_fee_aud,employee_reward_pkr,employee_reward_aud,company_net_aud,company_net_pkr")
+          .order("confirmed_at", { ascending: false }).order("id", { ascending: false }).range(0, PAGE_SIZE - 1),
+        client.from("vr_balance_adjustments")
+          .select("id,target_user_id,target_display_name,amount_pkr,reason,created_by,created_by_name,balance_after_pkr,created_at")
+          .order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1)
+      ]);
+      results.forEach(function (result) { if (result.error) throw result.error; });
+      entries = mergeNewestRows(entries, results[0].data || [], "created_at");
+      sales = mergeNewestRows(sales, results[1].data || [], "confirmed_at");
+      adjustments = mergeNewestRows(adjustments, results[2].data || [], "created_at");
+      entryOffset = entries.length;
+      salesOffset = sales.length;
+      adjustmentOffset = adjustments.length;
+      await loadSummary();
+      renderEntries();
+      renderSales();
+      renderAdjustments();
+      setOwnerLoadStatus("Live sync active · last checked " + formatDate(new Date().toISOString()), false);
+    } catch (error) {
+      setOwnerLoadStatus("Live sync will retry. Use Refresh all if data does not update.", true);
+    } finally {
+      liveRefreshBusy = false;
     }
   }
 
@@ -495,6 +543,7 @@
     try {
       if (client) await client.auth.signOut();
       currentProfile = null;
+      if (ownerRefreshTimer) { window.clearInterval(ownerRefreshTimer); ownerRefreshTimer = null; }
       summary = {};
       employeeProfiles = [];
       employeeById = {};
