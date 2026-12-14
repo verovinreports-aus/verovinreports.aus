@@ -99,6 +99,15 @@
     }
   }
 
+  function safePanelError(error, fallback) {
+    var message = String(error && error.message || "");
+    if (!message) return fallback;
+    if (/supabase|web3forms|postgrest|pgrst|postgres(?:ql)?|schema cache|rest api|api key|jwt|permission denied|failed to fetch|network error|http\s*[45]\d\d|could not find the function|does not exist|row[- ]level security/i.test(message)) {
+      return fallback;
+    }
+    return message;
+  }
+
   function friendlyOwnerSignInError(error) {
     var message = String(error && error.message || "");
     if (/Owner access code was not accepted/i.test(message)) {
@@ -313,8 +322,8 @@
       renderAdjustments();
       setOwnerLoadStatus("Company data refreshed · " + formatDate(new Date().toISOString()), false);
     } catch (error) {
-      setOwnerLoadStatus(error && error.message ? error.message : "Some company data could not be loaded. Use Refresh all to retry.", true);
-      setToast(error && error.message ? error.message : "Company data could not be loaded.", true);
+      setOwnerLoadStatus(safePanelError(error, "Some company data could not be loaded. Use Refresh all to retry."), true);
+      setToast(safePanelError(error, "Company data could not be loaded. Use Refresh all to retry."), true);
     } finally {
       dataBusy = false;
     }
@@ -568,7 +577,7 @@
       if (adjustmentForm) adjustmentForm.reset();
       await loadOwnerData();
     } catch (error) {
-      setModalStatus(error && error.message ? error.message : "The balance adjustment failed. No change was confirmed.", "error");
+      setModalStatus(safePanelError(error, "The balance adjustment failed. No change was confirmed. Check the amount and reason, then try again."), "error");
     } finally {
       adjustBusy = false;
       confirmAdjustmentButton.disabled = false;
@@ -665,7 +674,7 @@
       setToast(message, false);
       await loadOwnerData();
     } catch (error) {
-      setResetModalStatus(error && error.message ? error.message : "Reset failed. No successful reset was confirmed.", "error");
+      setResetModalStatus(safePanelError(error, "Reset could not be confirmed. No successful reset was recorded. Please retry."), "error");
       text(document.getElementById("owner-reset-status"), "Reset was not confirmed. Existing active data has not been intentionally cleared.");
     } finally {
       resetBusy = false;
