@@ -309,7 +309,7 @@
     var status = item.status || "available";
     var statusText = archived ? (item.removed_at ? "Removed" : "Expired") : statusName(status);
     if (item.item_type !== "account" && status === "available") statusText = archived ? (item.removed_at ? "Removed" : "Expired") : "Active";
-    var bookedInfo = item.booked_by_name ? '<span class="vvci-booking-note">Login by ' + esc(item.booked_by_name) + '</span>' : "";
+    var bookedInfo = item.booked_by_name ? '<span class="vvci-booking-note">Login By ' + esc(item.booked_by_name) + '</span>' : "";
     var fieldHtml = "";
     if (item.item_type === "account") {
       fieldHtml = '<div class="vvci-account-fields">' + (Array.isArray(item.fields) ? item.fields.map(function (field, index) { return renderField(field, index, item); }).join("") : "") + '</div>';
