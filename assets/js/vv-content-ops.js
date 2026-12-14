@@ -345,6 +345,7 @@
         ownerActions += '<button type="button" class="vvci-action vvci-action-danger" data-vvci-action="remove" data-vvci-item="' + esc(item.id) + '">Remove</button>';
       }
       if (archived) ownerActions += '<button type="button" class="vvci-action vvci-action-primary" data-vvci-action="restore" data-vvci-item="' + esc(item.id) + '">Reactivate / restore</button>';
+      ownerActions += '<button type="button" class="vvci-action vvci-action-danger" data-vvci-action="delete" data-vvci-item="' + esc(item.id) + '">Delete permanently</button>';
     }
 
     return '<article class="vvci-card' + (archived ? ' is-archived' : '') + '" data-vvci-card="' + esc(item.id) + '">' +
@@ -455,7 +456,9 @@
 
   async function archiveItem(item, action) {
     if (!isOwner() || !item || busy) return;
-    var prompt = action === "remove" ?
+    var prompt = action === "delete" ?
+      "Permanently delete this item and its saved progress history? This cannot be undone." :
+      action === "remove" ?
       "Remove this item from the employee panels? The item and progress history remain saved and can be restored by Owner." :
       action === "expire" ?
       "Expire this item now? It will disappear from staff panels, while its record remains in Owner history." :
@@ -465,7 +468,8 @@
     try {
       var result = await client.rpc("vr_content_archive", { p_item_id: item.id, p_action: action });
       if (result.error) throw result.error;
-      toast(action === "remove" ? "Removed from staff panels. Owner can restore it later." :
+      toast(action === "delete" ? "Permanently deleted. Saved account fields and item history were removed." :
+        action === "remove" ? "Removed from staff panels. Owner can restore it later." :
         action === "expire" ? "Expired. It is no longer shown to staff." : "Restored and reactivated.", false);
       await loadItems(true);
     } catch (error) {
@@ -512,7 +516,7 @@
     if (!item && action !== "refresh") return;
     if (action === "edit") { openEditor(item); return; }
     if (action === "copy") { copyField(item, Number(button.getAttribute("data-vvci-field")), button); return; }
-    if (action === "remove" || action === "expire" || action === "restore") {
+    if (action === "remove" || action === "expire" || action === "restore" || action === "delete") {
       archiveItem(item, action === "restore" ? "restore" : action);
       return;
     }
