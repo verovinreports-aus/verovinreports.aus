@@ -126,6 +126,20 @@
     }
   }
 
+  function friendlyEmployeeSignInError(error) {
+    var message = String(error && error.message || "");
+    if (/Access code was not accepted/i.test(message)) {
+      return "Access code was not accepted. Check it and try again.";
+    }
+    if (/does not belong to this employee workspace/i.test(message)) {
+      return "This account is not assigned to this employee workspace.";
+    }
+    if (/could not connect|could not be loaded|failed to fetch|network/i.test(message)) {
+      return "Secure sign-in is temporarily unavailable. Check your connection and try again.";
+    }
+    return "Sign-in could not be completed. Check your access code and try again. If it continues, refresh the page.";
+  }
+
   function setAuthStatus(message, isError) {
     if (!authStatus) return;
     authStatus.className = "vvo-auth-status" + (isError ? " is-error" : "");
@@ -689,7 +703,7 @@
       await showApp(profile);
       setAuthStatus("", false);
     } catch (error) {
-      setAuthStatus(error && error.message ? error.message : "We could not verify your account. Try again shortly.", true);
+      setAuthStatus(friendlyEmployeeSignInError(error), true);
     } finally {
       setAuthBusy(false);
     }
