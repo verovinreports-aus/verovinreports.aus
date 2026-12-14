@@ -12,8 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-7">
-  <script src="assets/js/vv-private-ops.js?v=20261214-8" defer></script>
+  <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261214-8">
+  <link rel="stylesheet" href="assets/css/vv-content-ops.css?v=20261214-1">
+  <script src="assets/js/vv-private-ops.js?v=20261214-9" defer></script>
+  <script src="assets/js/vv-content-ops.js?v=20261214-1" defer></script>
 </head>
 <body data-employee-target="Anas">
   <section class="vvo-auth" id="auth-screen">
@@ -118,6 +120,18 @@
         <div class="vvo-balance-history-list" id="balance-adjustment-history"></div>
       </section>
 
+      <section class="vvo-panel vvci-root vvci-team-root" id="team-content-panel" data-vv-team-content-root aria-label="Assigned accounts, messages, and content">
+        <header class="vvo-panel-head vvci-panel-head">
+          <div><p class="vvo-kicker">Owner-assigned content</p><h2>Accounts &amp; Messages</h2><p>Items assigned to you or shared with both employees. Bookings and progress notes sync to Owner and the other assigned panel.</p></div>
+          <span class="vvo-live" id="vv-content-count">Loading</span>
+        </header>
+        <div class="vvci-toolbar">
+          <input id="vv-content-search" type="search" placeholder="Search your assigned items…" aria-label="Search assigned content">
+        </div>
+        <p id="vv-content-status" class="vvci-status" role="status" aria-live="polite">Loading assigned content securely…</p>
+        <div id="vv-content-list" class="vvci-list"></div>
+        <div id="vv-content-toast" class="vvci-toast" role="status" aria-live="polite"></div>
+      </section>
       <section class="vvo-finance-grid" aria-label="Employee and company balances">
         <article class="vvo-finance-card vvo-your-balance">
           <div class="vvo-finance-top"><span>YOUR BALANCE</span><span class="vvo-finance-icon">↗</span></div>
