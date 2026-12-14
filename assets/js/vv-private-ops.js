@@ -430,6 +430,9 @@
     text(document.getElementById("employee-sales-count"), formatInt(summary.employee_completed_sales_count) + " completed sales for you");
     text(document.getElementById("company-balance-aud"), formatAud(summary.company_balance_aud));
     text(document.getElementById("company-balance-pkr"), formatPkr(summary.company_balance_pkr));
+    text(document.getElementById("employee-view-charge-aud"), formatAud(summary.total_employee_view_charges_aud));
+    text(document.getElementById("employee-view-charge-pkr"), formatPkr(summary.total_employee_view_charges_pkr));
+    text(document.getElementById("employee-view-charge-count"), formatInt(summary.completed_sales_count) + " completed order(s) · 35% per order");
     text(document.getElementById("stat-total"), formatInt(summary.total_entries));
     text(document.getElementById("stat-pending"), formatInt(summary.pending_entries));
     text(document.getElementById("stat-completed"), formatInt(summary.completed_sales_count));
@@ -472,9 +475,9 @@
       return '<article class="vvo-sale-row">' +
         '<div class="vvo-sale-head"><div><span class="vvo-sale-badge">Completed sale</span><h3>' + escapeHtml(reference) + '</h3><p>' + escapeHtml(sale.customer_name || "Customer") + ' · ' + escapeHtml(formatDate(sale.confirmed_at)) + '</p></div><div class="vvo-sale-gross"><small>Gross sale</small><strong>' + escapeHtml(formatAud(sale.gross_aud)) + '</strong><span>' + escapeHtml(formatPkr(sale.gross_pkr)) + '</span></div></div>' +
         '<div class="vvo-sale-metrics">' +
-          '<div><span>30% withdrawal charge</span><strong>' + escapeHtml(formatAud(sale.withdrawal_fee_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.withdrawal_fee_pkr)) + '</small></div>' +
+          '<div><span>Tax & charges (35%)</span><strong>' + escapeHtml(formatAud(sale.employee_view_charge_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.employee_view_charge_pkr)) + '</small></div>' +
           '<div><span>Your commission</span><strong>' + escapeHtml(formatPkr(sale.employee_reward_pkr)) + '</strong><small>Fixed reward per completed sale</small></div>' +
-          '<div><span>Company net balance</span><strong>' + escapeHtml(formatAud(sale.company_net_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.company_net_pkr)) + '</small></div>' +
+          '<div><span>Company balance after 35%</span><strong>' + escapeHtml(formatAud(sale.employee_view_company_net_aud)) + '</strong><small>' + escapeHtml(formatPkr(sale.employee_view_company_net_pkr)) + '</small></div>' +
         '</div>' +
         '<p class="vvo-sale-fx">Recorded rate: 1 AUD = ' + escapeHtml(formatPkr(sale.fx_rate_pkr_per_aud)) + '</p>' +
         '</article>';
@@ -489,7 +492,7 @@
     try {
       var start = append ? salesOffset : 0;
       var result = await client.from("vr_sales_ledger")
-        .select("id,entry_id,confirmed_at,confirmed_by_name,order_reference,customer_name,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_aud,withdrawal_fee_pkr,employee_reward_pkr,company_net_aud,company_net_pkr")
+        .select("id,entry_id,confirmed_at,confirmed_by_name,order_reference,customer_name,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_aud,withdrawal_fee_pkr,employee_reward_pkr,company_net_aud,company_net_pkr,employee_view_charge_aud,employee_view_charge_pkr,employee_view_company_net_aud,employee_view_company_net_pkr")
         .order("confirmed_at", { ascending: false })
         .range(start, start + PAGE_SIZE - 1);
       if (result.error) throw result.error;
@@ -580,7 +583,7 @@
       return;
     }
     var approved = window.confirm(
-      "Confirm only after you have checked the matching successful payment in Whop or the payment provider. This records the sale once, deducts 30% withdrawal charges, credits PKR 2,000 to your balance and adds the remainder to the company balance. Continue?"
+      "Confirm only after you have checked the matching successful payment in Whop or the payment provider. This records the sale once, stores the Owner's separate 30% ledger calculation and the employee dashboard's 35% tax-and-charges view, credits PKR 2,000 to your balance and updates both company-balance views. Continue?"
     );
     if (!approved) return;
 
