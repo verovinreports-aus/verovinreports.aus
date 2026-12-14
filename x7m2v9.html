@@ -26,9 +26,9 @@
     .vvps-title{margin:0;font-family:Manrope,"DM Sans",Arial,sans-serif;font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.055em}
     .vvps-title span{color:#90b9ff}
     .vvps-copy{max-width:590px;margin:18px 0 30px;color:#afc0d7;font-size:14px;line-height:1.85}
-    .vvps-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .vvps-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:15px}
     .vvps-card{display:flex;align-items:center;gap:16px;min-width:0;padding:23px;border:1px solid rgba(255,255,255,.13);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));color:#fff;text-decoration:none;box-shadow:0 18px 45px rgba(0,0,0,.12);transition:transform .18s ease,border-color .18s ease,background .18s ease}
-    .vvps-card:hover,.vvps-card:focus-visible{transform:translateY(-3px);border-color:#79a9ff;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.05));outline:none}
+    .vvps-card-owner{border-color:rgba(138,177,255,.36);background:linear-gradient(145deg,rgba(80,132,221,.19),rgba(255,255,255,.045))}.vvps-card-owner .vvps-avatar{background:linear-gradient(145deg,#ffe9b8,#ffc96b);color:#684407}.vvps-card:hover,.vvps-card:focus-visible{transform:translateY(-3px);border-color:#79a9ff;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.05));outline:none}
     .vvps-avatar{display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#edf4ff,#cbdfff);color:#245bb0;font-size:18px;font-weight:900}
     .vvps-card strong{display:block;font-family:Manrope,"DM Sans",Arial,sans-serif;font-size:16px}
     .vvps-card small{display:block;margin-top:6px;color:#afc0d7;font-size:11px;line-height:1.65}
@@ -50,11 +50,16 @@
       <section class="vvps-panel" aria-labelledby="vvps-title">
         <p class="vvps-eyebrow">Private operations</p>
         <h1 class="vvps-title" id="vvps-title">Select your <span>panel.</span></h1>
-        <p class="vvps-copy">Choose your assigned employee workspace. Each employee must sign in with their own account before customer records or financial information can be viewed.</p>
+        <p class="vvps-copy">Choose your assigned workspace. Employee panels show each person’s records and balance; Owner Access gives the account owner a company-wide view and reason-recorded balance controls. Every panel requires its own verified sign-in.</p>
         <div class="vvps-cards">
           <a class="vvps-card" href="q7m4k9.html">
             <span class="vvps-avatar" aria-hidden="true">H</span>
             <span><strong>Hammad</strong><small>Open Hammad’s private workspace</small></span>
+            <span class="vvps-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="vvps-card vvps-card-owner" href="o8r4v2.html">
+            <span class="vvps-avatar" aria-hidden="true">O</span>
+            <span><strong>Owner Access</strong><small>Company history, balances, sales and 30% charge records</small></span>
             <span class="vvps-arrow" aria-hidden="true">→</span>
           </a>
           <a class="vvps-card" href="p3x8v2.html">
