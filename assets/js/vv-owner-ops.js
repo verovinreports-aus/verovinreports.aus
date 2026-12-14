@@ -613,7 +613,7 @@
     if (resetBusy || !currentProfile || currentProfile.role !== "owner") return;
     var scope = activeResetScope;
     var expected = resetExpectedPhrase(scope);
-    var supplied = String(resetInput ? resetInput.value : "").trim();
+    var supplied = String(resetInput ? resetInput.value : "").trim().toUpperCase();
     if (!expected || supplied !== expected) {
       setResetModalStatus("The confirmation phrase does not match. Nothing has been reset.", "error");
       return;
