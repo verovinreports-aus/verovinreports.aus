@@ -3,7 +3,7 @@
 
   var SUPABASE_URL = "https://nqhlvwjljcgazrygycfn.supabase.co";
   var SUPABASE_KEY = "sb_publishable_CuBGKPjxb8T2u2gh7NwB0g_wX5IzgQ";
-  var OWNER_EMAIL = "ownerofverovin@gmail.com";
+  var OWNER_EMAIL = "verovin.ownership@gmail.com";
   var PAGE_SIZE = 50;
   var client = null;
   var busy = false;
@@ -219,8 +219,13 @@
     text(document.getElementById("owner-company-balance-pkr"), formatPkr(summary.company_balance_pkr));
     text(document.getElementById("owner-fees-aud"), formatAud(summary.total_withdrawal_fees_aud));
     text(document.getElementById("owner-fees-pkr"), formatPkr(summary.total_withdrawal_fees_pkr));
+    text(document.getElementById("owner-employee-view-charges-aud"), formatAud(summary.total_employee_view_charges_aud));
+    text(document.getElementById("owner-employee-view-charges-pkr"), formatPkr(summary.total_employee_view_charges_pkr));
+    text(document.getElementById("owner-employee-view-company-aud"), formatAud(summary.employee_view_company_balance_aud));
+    text(document.getElementById("owner-employee-view-company-pkr"), formatPkr(summary.employee_view_company_balance_pkr));
     var salesCount = Number(summary.completed_sales_count || 0);
-    text(document.getElementById("owner-fees-count"), salesCount.toLocaleString("en-AU") + " completed sale(s) · 30% calculated per sale");
+    text(document.getElementById("owner-fees-count"), salesCount.toLocaleString("en-AU") + " completed sale(s) · 30% owner ledger per sale");
+    text(document.getElementById("owner-employee-view-charges-count"), salesCount.toLocaleString("en-AU") + " completed sale(s) · 35% employee-view allocation");
     text(document.getElementById("owner-last-rate"), summary.last_fx_rate ? formatRate(summary.last_fx_rate) + " · Latest completed sale " + formatDate(summary.last_sale_at) : "Exchange rate will appear after the first completed sale.");
   }
 
@@ -242,7 +247,7 @@
   async function loadSales(append) {
     var start = append ? salesOffset : 0;
     var result = await client.from("vr_sales_ledger")
-      .select("id,entry_id,confirmed_by,confirmed_by_name,confirmed_at,order_reference,customer_name,customer_email,vehicle_name,registration_or_vin,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_percent,withdrawal_fee_aud,withdrawal_fee_pkr,net_after_fee_aud,employee_reward_pkr,employee_reward_aud,company_net_aud,company_net_pkr")
+      .select("id,entry_id,confirmed_by,confirmed_by_name,confirmed_at,order_reference,customer_name,customer_email,vehicle_name,registration_or_vin,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_percent,withdrawal_fee_aud,withdrawal_fee_pkr,net_after_fee_aud,employee_reward_pkr,employee_reward_aud,company_net_aud,company_net_pkr,employee_view_charge_percent,employee_view_charge_aud,employee_view_charge_pkr,employee_view_company_net_aud,employee_view_company_net_pkr")
       .order("confirmed_at", { ascending: false })
       .order("id", { ascending: false })
       .range(start, start + PAGE_SIZE - 1);
@@ -308,7 +313,7 @@
           .select("id,created_at,form_type,order_reference,customer_name,customer_email,customer_phone,registration_or_vin,vehicle_type,vehicle_name,enquiry_type,message,company_name,country,street_address,city,state,postcode,amount_aud,currency,payment_status,details,payment_confirmed_at,payment_confirmed_by,deleted_at,deleted_by_name")
           .order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1),
         client.from("vr_sales_ledger")
-          .select("id,entry_id,confirmed_by,confirmed_by_name,confirmed_at,order_reference,customer_name,customer_email,vehicle_name,registration_or_vin,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_percent,withdrawal_fee_aud,withdrawal_fee_pkr,net_after_fee_aud,employee_reward_pkr,employee_reward_aud,company_net_aud,company_net_pkr")
+          .select("id,entry_id,confirmed_by,confirmed_by_name,confirmed_at,order_reference,customer_name,customer_email,vehicle_name,registration_or_vin,gross_aud,fx_rate_pkr_per_aud,gross_pkr,withdrawal_fee_percent,withdrawal_fee_aud,withdrawal_fee_pkr,net_after_fee_aud,employee_reward_pkr,employee_reward_aud,company_net_aud,company_net_pkr,employee_view_charge_percent,employee_view_charge_aud,employee_view_charge_pkr,employee_view_company_net_aud,employee_view_company_net_pkr")
           .order("confirmed_at", { ascending: false }).order("id", { ascending: false }).range(0, PAGE_SIZE - 1),
         client.from("vr_balance_adjustments")
           .select("id,target_user_id,target_display_name,amount_pkr,reason,created_by,created_by_name,balance_after_pkr,created_at")
@@ -366,20 +371,23 @@
     var countNode = document.getElementById("owner-sales-count");
     text(countNode, Number(summary.completed_sales_count || 0).toLocaleString("en-AU") + " sales");
     if (!sales.length) {
-      salesBody.innerHTML = '<tr><td colspan="8" class="vv-owner-empty">No completed sales yet. Confirmed orders will be recorded here.</td></tr>';
+      salesBody.innerHTML = '<tr><td colspan="10" class="vv-owner-empty">No completed sales yet. Confirmed orders will be recorded here.</td></tr>';
       return;
     }
     salesBody.innerHTML = sales.map(function (sale) {
       var fee = Number(sale.withdrawal_fee_percent || 30);
+      var employeeViewFee = Number(sale.employee_view_charge_percent || 35);
       return '<tr>' +
         '<td>' + escapeHtml(formatDate(sale.confirmed_at)) + '</td>' +
         '<td><span class="vv-owner-pill">' + escapeHtml(sale.confirmed_by_name || (employeeById[sale.confirmed_by] && employeeById[sale.confirmed_by].display_name) || "Staff") + '</span></td>' +
         '<td><strong>' + escapeHtml(sale.customer_name || "Customer") + '</strong><small>' + escapeHtml(sale.customer_email || "") + '</small><small>' + escapeHtml(sale.vehicle_name || "Vehicle not supplied") + '</small></td>' +
         '<td>' + escapeHtml(sale.order_reference || "No reference") + '<small>' + escapeHtml(sale.registration_or_vin || "") + '</small></td>' +
         '<td class="vv-owner-number">' + escapeHtml(formatAud(sale.gross_aud)) + '<small>' + escapeHtml(formatPkr(sale.gross_pkr)) + '</small></td>' +
-        '<td><span class="vv-owner-bad">' + escapeHtml(formatAud(sale.withdrawal_fee_aud)) + '</span><small>' + escapeHtml(fee.toFixed(0) + "% · " + formatPkr(sale.withdrawal_fee_pkr)) + '</small></td>' +
+        '<td><span class="vv-owner-bad">' + escapeHtml(formatAud(sale.withdrawal_fee_aud)) + '</span><small>' + escapeHtml(fee.toFixed(0) + "% owner ledger · " + formatPkr(sale.withdrawal_fee_pkr)) + '</small></td>' +
+        '<td><span class="vv-owner-bad">' + escapeHtml(formatAud(sale.employee_view_charge_aud)) + '</span><small>' + escapeHtml(employeeViewFee.toFixed(0) + "% employee view · " + formatPkr(sale.employee_view_charge_pkr)) + '</small></td>' +
         '<td>' + escapeHtml(formatPkr(sale.employee_reward_pkr)) + '<small>' + escapeHtml(formatAud(sale.employee_reward_aud)) + '</small></td>' +
         '<td class="vv-owner-good">' + escapeHtml(formatAud(sale.company_net_aud)) + '<small>' + escapeHtml(formatPkr(sale.company_net_pkr)) + '</small></td>' +
+        '<td class="vv-owner-good">' + escapeHtml(formatAud(sale.employee_view_company_net_aud)) + '<small>' + escapeHtml(formatPkr(sale.employee_view_company_net_pkr)) + '</small></td>' +
       '</tr>';
     }).join("");
   }
