@@ -22,6 +22,7 @@
   var adjustmentOffset = 0;
   var liveRefreshBusy = false;
   var ownerRefreshTimer = null;
+  var entryRealtimeChannel = null;
 
   var authScreen = document.getElementById("auth-screen");
   var appScreen = document.getElementById("app-screen");
@@ -199,6 +200,32 @@
     if (accessInput) accessInput.value = "";
   }
 
+  function refreshOwnerAfterRealtime(attempt) {
+    attempt = attempt || 0;
+    if (!currentProfile) return;
+    if (dataBusy || liveRefreshBusy || adjustBusy || (modalBackdrop && !modalBackdrop.classList.contains("hidden"))) {
+      if (attempt < 20) {
+        window.setTimeout(function () { refreshOwnerAfterRealtime(attempt + 1); }, 250);
+      }
+      return;
+    }
+    refreshOwnerLiveData();
+  }
+
+  function startOwnerCustomerEntryRealtime() {
+    if (!client || !currentProfile || entryRealtimeChannel) return;
+    entryRealtimeChannel = client
+      .channel("vv-owner-customer-entries")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "vr_customer_entries"
+      }, function () {
+        refreshOwnerAfterRealtime(0);
+      })
+      .subscribe();
+  }
+
   function showApp(profile) {
     currentProfile = profile;
     window.__VVContentContext = { client: client, role: "owner", profile: profile };
@@ -207,6 +234,7 @@
     appScreen.classList.remove("hidden");
     text(document.getElementById("owner-welcome"), "Welcome back, " + profile.display_name + ".");
     return loadOwnerData().then(function () {
+      startOwnerCustomerEntryRealtime();
       if (!ownerRefreshTimer) ownerRefreshTimer = window.setInterval(refreshOwnerLiveData, 20000);
     });
   }
@@ -689,6 +717,10 @@
     if (busy || adjustBusy || resetBusy) return;
     busy = true;
     try {
+      if (entryRealtimeChannel && client) {
+        try { await client.removeChannel(entryRealtimeChannel); } catch (_) {}
+        entryRealtimeChannel = null;
+      }
       if (client) await client.auth.signOut();
       currentProfile = null;
       if (ownerRefreshTimer) { window.clearInterval(ownerRefreshTimer); ownerRefreshTimer = null; }
