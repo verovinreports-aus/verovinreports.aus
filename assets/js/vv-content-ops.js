@@ -291,18 +291,76 @@
     }
   }
 
+  function accountFieldLabel(field) {
+    return String(field && field.label || "").trim();
+  }
+
+  function accountFieldHasValue(field) {
+    return !!(field && field.value != null && String(field.value).length > 0);
+  }
+
+  function accountFieldIsPassword(field) {
+    var label = accountFieldLabel(field).toLowerCase().replace(/[_-]+/g, " ");
+    return !!(field && field.kind === "password") || /\bpassword\b|\bpasscode\b|\bpasswd\b|\bpwd\b/.test(label);
+  }
+
+  function accountLabelLooksLikeIdentifier(label) {
+    var candidate = String(label || "").trim();
+    if (!candidate || /\bpassword\b|\bpasscode\b|\bpasswd\b|\bpwd\b/i.test(candidate)) return false;
+    if (/^\+?[\d\s().-]{6,}$/.test(candidate) && /\d{5,}/.test(candidate)) return true;
+    if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(candidate)) return true;
+    return /^[A-Z0-9._+-]{4,}$/i.test(candidate) && /[A-Z]/i.test(candidate) && /\d/.test(candidate);
+  }
+
+  function getAccountCopyValue(item, copyKind) {
+    var fields = item && Array.isArray(item.fields) ? item.fields : [];
+    if (copyKind === "password") {
+      var passwordField = fields.find(function (field) {
+        return accountFieldHasValue(field) && accountFieldIsPassword(field);
+      });
+      return passwordField ? String(passwordField.value) : "";
+    }
+
+    var identifierPattern = /\b(username|user name|user id|uid|account id|account name|login|email|gmail|identifier|handle|screen name|phone|mobile|number|contact|whatsapp|telephone|tel no|cell)\b/i;
+    var namedIdentifiers = fields.filter(function (field) {
+      var label = accountFieldLabel(field).replace(/[_-]+/g, " ");
+      return accountFieldHasValue(field) && identifierPattern.test(label) && !/\bpassword\b|\bpasscode\b|\bpasswd\b|\bpwd\b/i.test(label);
+    });
+    if (namedIdentifiers.length > 1) {
+      return namedIdentifiers.map(function (field) {
+        return accountFieldLabel(field) + ": " + String(field.value);
+      }).join("\n");
+    }
+    if (namedIdentifiers.length === 1) return String(namedIdentifiers[0].value);
+
+    // Legacy account entries sometimes put the numeric username/phone in the field label,
+    // while the field value itself contains the password. Copy that label as the identifier.
+    var labelIdentifier = fields.find(function (field) {
+      return accountFieldHasValue(field) && accountLabelLooksLikeIdentifier(accountFieldLabel(field));
+    });
+    if (labelIdentifier) return accountFieldLabel(labelIdentifier);
+
+    var otherTextField = fields.find(function (field) {
+      return accountFieldHasValue(field) && !accountFieldIsPassword(field);
+    });
+    return otherTextField ? String(otherTextField.value) : "";
+  }
+
   function renderField(field, index, item) {
-    var label = field && field.label ? field.label : "Field";
+    var label = accountFieldLabel(field) || "Field";
     var value = field && field.value != null ? String(field.value) : "";
-    var normalizedLabel = String(label).toLowerCase().replace(/[_-]+/g, " ");
-    var passwordField = !!(field && field.kind === "password") || /password|passcode|passwd|\bpwd\b/.test(normalizedLabel);
-    var numberField = /phone|mobile|number|contact|whatsapp|telephone|tel no|cell/.test(normalizedLabel);
-    var usernameField = /username|user name|user id|account id|login|email|gmail|identifier/.test(normalizedLabel);
-    var copyLabel = passwordField ? "Copy password" : numberField ? "Copy number" : usernameField ? "Copy username" : "Copy detail";
-    var copyKind = passwordField ? "password" : numberField ? "number" : usernameField ? "username" : "detail";
+    var passwordField = accountFieldIsPassword(field);
     return '<div class="vvci-account-field">' +
       '<div class="vvci-account-field-copy"><span class="vvci-field-kind">' + (passwordField ? "PASSWORD" : "ACCOUNT DETAIL") + '</span><strong>' + esc(label) + '</strong><div class="vvci-field-value' + (passwordField ? " is-password" : "") + '">' + (value ? esc(value) : '<span class="vvci-empty-value">Not filled yet</span>') + '</div></div>' +
-      '<button type="button" class="vvci-copy-button" data-vvci-action="copy" data-vvci-item="' + esc(item.id) + '" data-vvci-field="' + index + '" data-vvci-copy-kind="' + copyKind + '" aria-label="' + esc(copyLabel) + '"' + (!value ? " disabled" : "") + '>' + esc(copyLabel) + '</button>' +
+      '</div>';
+  }
+
+  function renderAccountCopyButtons(item) {
+    var usernameNumber = getAccountCopyValue(item, "username-number");
+    var password = getAccountCopyValue(item, "password");
+    return '<div class="vvci-account-copy-actions">' +
+      '<button type="button" class="vvci-copy-button" data-vvci-action="copy-account" data-vvci-copy-kind="username-number" data-vvci-item="' + esc(item.id) + '"' + (!usernameNumber ? " disabled" : "") + '>Copy Username/Number</button>' +
+      '<button type="button" class="vvci-copy-button" data-vvci-action="copy-account" data-vvci-copy-kind="password" data-vvci-item="' + esc(item.id) + '"' + (!password ? " disabled" : "") + '>Copy Password</button>' +
       '</div>';
   }
   function renderHistory(item) {
@@ -329,6 +387,7 @@
     } else {
       fieldHtml = '<div class="vvci-body-copy">' + esc(item.body || "").replace(/\r?\n/g, "<br>") + '</div>';
     }
+    var accountCopyHtml = item.item_type === "account" ? renderAccountCopyButtons(item) : "";
     var noteHtml = item.status_note ? '<div class="vvci-progress-note"><span>Latest progress · ' + esc(item.updated_by_name || "Team") + '</span><p>' + esc(item.status_note) + '</p></div>' : '<div class="vvci-progress-note vvci-progress-empty"><span>Progress updates</span><p>No progress note saved yet.</p></div>';
     var employeeActions = "";
     if (!owner) {
@@ -364,7 +423,7 @@
     return '<article class="vvci-card' + (archived ? ' is-archived' : '') + '" data-vvci-card="' + esc(item.id) + '">' +
       '<div class="vvci-card-head"><div class="vvci-card-title-wrap"><div class="vvci-card-kickers"><span class="vvci-type-tag">' + esc(typeName(item.item_type, item.account_platform)) + '</span><span class="vvci-target-tag">' + esc(scopeName(item.target_scope)) + '</span></div><h3>' + esc(item.title) + '</h3><p class="vvci-meta">Added ' + esc(dateText(item.created_at)) + ' · Last update ' + esc(dateText(item.updated_at)) + '</p></div>' +
       '<div class="vvci-card-status"><span class="' + statusClass(archived ? "expired" : status) + '">' + esc(statusText) + '</span>' + bookedInfo + (item.expires_at ? '<span class="vvci-expires">Expiry: ' + esc(dateText(item.expires_at)) + '</span>' : '') + '</div></div>' +
-      fieldHtml + noteHtml +
+      fieldHtml + accountCopyHtml + noteHtml +
       (owner ? '<div class="vvci-owner-meta">Last changed by <strong>' + esc(item.updated_by_name || "Owner") + '</strong></div>' : '') +
       '<div class="vvci-card-actions">' + ownerActions + employeeActions + '</div>' +
       renderHistory(item) +
@@ -492,13 +551,12 @@
     }
   }
 
-  async function copyField(item, index, button) {
-    var field = item && Array.isArray(item.fields) ? item.fields[index] : null;
-    var fieldRow = button && button.closest(".vvci-account-field");
-    var valueNode = fieldRow ? q(".vvci-field-value", fieldRow) : null;
-    var value = valueNode ? String(valueNode.textContent || "") : (field && field.value != null ? String(field.value) : "");
-    if (!value || value === "Not filled yet") return;
-    var copyKind = button && button.getAttribute("data-vvci-copy-kind") || (field && field.kind === "password" ? "password" : "detail");
+  async function copyAccountDetail(item, copyKind, button) {
+    var value = getAccountCopyValue(item, copyKind);
+    if (!value) {
+      toast(copyKind === "password" ? "No password value is saved for this account." : "No username or number value is saved for this account.", true);
+      return;
+    }
     var previousText = button ? button.textContent : "";
     var copied = false;
     if (button) button.disabled = true;
@@ -507,9 +565,7 @@
         try {
           await navigator.clipboard.writeText(value);
           copied = true;
-        } catch (_) {
-          copied = false;
-        }
+        } catch (_) { copied = false; }
       }
       if (!copied) {
         var temp = document.createElement("textarea");
@@ -526,9 +582,7 @@
           temp.select();
           if (typeof temp.setSelectionRange === "function") temp.setSelectionRange(0, temp.value.length);
           copied = document.execCommand("copy") === true;
-        } finally {
-          temp.remove();
-        }
+        } finally { temp.remove(); }
       }
       if (!copied) throw new Error("Clipboard copy was not accepted.");
       if (button) {
@@ -542,13 +596,10 @@
           }
         }, 1200);
       }
-      var successMessage = copyKind === "password" ? "Password copied to clipboard." :
-        copyKind === "username" ? "Username copied to clipboard." :
-        copyKind === "number" ? "Phone / number copied to clipboard." : "Account detail copied to clipboard.";
-      toast(successMessage, false);
+      toast(copyKind === "password" ? "Password copied to clipboard." : "Username / number copied to clipboard.", false);
     } catch (_) {
       if (button) button.disabled = false;
-      toast("Copy could not be completed on this browser. Please select the value and copy it manually.", true);
+      toast("Copy could not be completed on this browser. Please try again or select the value and copy it manually.", true);
     }
   }
   function handleRootClick(event) {
@@ -559,7 +610,7 @@
     if (action === "add") { openEditor(null); return; }
     if (!item && action !== "refresh") return;
     if (action === "edit") { openEditor(item); return; }
-    if (action === "copy") { copyField(item, Number(button.getAttribute("data-vvci-field")), button); return; }
+    if (action === "copy-account") { copyAccountDetail(item, button.getAttribute("data-vvci-copy-kind") || "username-number", button); return; }
     if (action === "remove" || action === "expire" || action === "restore" || action === "delete") {
       archiveItem(item, action === "restore" ? "restore" : action);
       return;
