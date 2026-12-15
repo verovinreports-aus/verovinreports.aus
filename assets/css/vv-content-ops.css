@@ -124,3 +124,13 @@
 .vvci-toolbar input:focus,.vvci-toolbar select:focus{background:#fcfdff}
 @media(max-width:420px){.vvci-account-field{align-items:flex-start;gap:8px}.vvci-copy-button{min-width:102px;min-height:35px;padding:8px 9px;font-size:9px}.vvci-account-field-copy{flex:1 1 150px}}
 @media(prefers-reduced-motion:reduce){.vvci-account-field,.vvci-copy-button,.vvci-toolbar input,.vvci-toolbar select{transition:none!important}.vvci-account-field:hover,.vvci-copy-button:hover:not(:disabled){transform:none!important}.vvci-card:nth-child(3n+2),.vvci-card:nth-child(3n){animation-delay:0s}}
+
+/* Account copy row controls — fix 2026-12-15 */
+.vvci-account-copy-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0 12px;padding:12px;border:1px solid #e6edf6;border-radius:13px;background:linear-gradient(135deg,#f8fbff,#fff)}
+.vvci-account-copy-actions .vvci-copy-button{flex:1 1 145px;min-width:0;min-height:42px;padding:10px 12px;font-size:11px}
+.vvci-account-copy-actions .vvci-copy-button:first-child{border-color:#cbdcf2;background:linear-gradient(135deg,#f6faff,#eaf3ff);color:#285c9e}
+.vvci-account-copy-actions .vvci-copy-button:last-child{border-color:#e5d6b5;background:linear-gradient(135deg,#fffaf0,#fff4de);color:#865c16}
+.vvci-account-copy-actions .vvci-copy-button.is-copied{border-color:#b9e4cb;background:linear-gradient(135deg,#eefaf2,#e2f6e9);color:#177247}
+.vvci-account-copy-actions .vvci-copy-button:disabled{opacity:.52;cursor:not-allowed}
+@media(max-width:420px){.vvci-account-copy-actions{gap:8px;padding:9px}.vvci-account-copy-actions .vvci-copy-button{flex-basis:100%;width:100%;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.vvci-account-copy-actions .vvci-copy-button{transition:none!important}}
