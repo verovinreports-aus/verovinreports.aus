@@ -157,3 +157,11 @@
 @media(max-width:760px){.vv-owner-mobile-reset-link{display:inline-flex}.vv-owner-mobile-reset-link.active{border-color:#d99d97;background:#ffe8e5;color:#95352f}}
 @media(max-width:390px){.vv-owner-mobile-reset-link{min-height:31px;padding:0 7px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.vv-owner-mobile-reset-link{transition:none}}
+
+
+/* Owner workspace interaction polish — 2026-12-15 */
+.vv-owner-panel{transition:border-color .22s ease,box-shadow .22s ease}
+.vv-owner-panel:hover{border-color:#d6dfeb;box-shadow:0 12px 32px rgba(17,42,76,.065)}
+.vv-owner-money-card:focus-within{border-color:#c7d9ee;box-shadow:0 12px 30px rgba(17,42,76,.08)}
+.vv-owner-adjust-buttons button:focus-visible,.vv-owner-reset-button:focus-visible{outline:3px solid #bbd5ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.vv-owner-panel{transition:none!important}}
