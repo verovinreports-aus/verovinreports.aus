@@ -430,10 +430,77 @@
       '</article>';
   }
 
+  function findStatusHistoryEvent(item, status) {
+    var history = Array.isArray(item && item.history) ? item.history : [];
+    return history.find(function (event) {
+      return event && event.action === "status_changed" && event.new_status === status;
+    }) || null;
+  }
+
+  function summarizeOwnerAccounts(sourceItems) {
+    var summary = { booked: [], suspended: [], duplicate: [], other: [] };
+    (Array.isArray(sourceItems) ? sourceItems : []).forEach(function (item) {
+      if (!item || item.item_type !== "account" || effectivelyArchived(item)) return;
+      var status = String(item.status || "available").toLowerCase();
+      var history = Array.isArray(item.history) ? item.history : [];
+      if (status === "booked") {
+        var bookingEvent = findStatusHistoryEvent(item, "booked");
+        summary.booked.push({ item: item, actor: item.booked_by_name || (bookingEvent && bookingEvent.actor_name) || "Unattributed", date: (bookingEvent && bookingEvent.created_at) || item.updated_at || item.created_at, note: (bookingEvent && bookingEvent.note) || "" });
+        return;
+      }
+      if (status === "suspended" || status === "duplicate") {
+        var statusEvent = findStatusHistoryEvent(item, status);
+        summary[status].push({ item: item, actor: (statusEvent && statusEvent.actor_name) || "Unattributed", date: (statusEvent && statusEvent.created_at) || item.updated_at || item.created_at, note: (statusEvent && statusEvent.note) || "" });
+        return;
+      }
+      var latest = history.length ? history[0] : null;
+      var note = String(item.status_note || "").trim();
+      if (status === "available" && note && latest && latest.action === "progress_updated" && latest.new_status === "available" && (latest.actor_name === "Anas" || latest.actor_name === "Hammad")) {
+        summary.other.push({ item: item, actor: latest.actor_name, date: latest.created_at || item.updated_at || item.created_at, note: latest.note || note });
+      }
+    });
+    return summary;
+  }
+
+  function renderOwnerStatusSummary(sourceItems) {
+    var summaryRoot = q("#vvci-owner-status-summary", root || document);
+    if (!summaryRoot || !isOwner()) return;
+    var summary = summarizeOwnerAccounts(sourceItems);
+    summaryRoot.classList.remove("hidden");
+    ["booked", "suspended", "duplicate", "other"].forEach(function (key) {
+      var records = summary[key] || [];
+      var anasCount = records.filter(function (record) { return record.actor === "Anas"; }).length;
+      var hammadCount = records.filter(function (record) { return record.actor === "Hammad"; }).length;
+      var otherCount = records.length - anasCount - hammadCount;
+      var totalNode = q('[data-vvci-summary-total="' + key + '"]', summaryRoot);
+      var anasNode = q('[data-vvci-summary-anas="' + key + '"]', summaryRoot);
+      var hammadNode = q('[data-vvci-summary-hammad="' + key + '"]', summaryRoot);
+      var otherNode = q('[data-vvci-summary-other="' + key + '"]', summaryRoot);
+      if (totalNode) totalNode.textContent = String(records.length);
+      if (anasNode) anasNode.textContent = String(anasCount);
+      if (hammadNode) hammadNode.textContent = String(hammadCount);
+      if (otherNode) otherNode.textContent = String(otherCount);
+      var listNode = q('[data-vvci-summary-activity="' + key + '"]', summaryRoot);
+      if (!listNode) return;
+      if (!records.length) {
+        listNode.innerHTML = '<li class="vvci-summary-empty">No current records in this category.</li>';
+        return;
+      }
+      listNode.innerHTML = records.slice(0, 4).map(function (record) {
+        var item = record.item || {};
+        var actor = record.actor || "Unattributed";
+        var when = record.date ? dateText(record.date) : "Time not recorded";
+        var note = String(record.note || "").trim();
+        return '<li class="vvci-summary-activity-item"><div class="vvci-summary-activity-head"><strong>' + esc(item.title || "Account") + '</strong><span>By ' + esc(actor) + '</span></div><time>' + esc(when) + '</time>' + (note ? '<p>' + esc(note.length > 180 ? note.slice(0, 177) + "…" : note) + '</p>' : "") + '</li>';
+      }).join("");
+    });
+  }
+
   function render() {
     if (!root) return;
     var list = q("#vv-content-list", root);
     if (!list) return;
+    renderOwnerStatusSummary(items);
     var search = searchNode ? searchNode.value.trim().toLowerCase() : "";
     var filter = scopeFilterNode ? scopeFilterNode.value : "all";
     var shown = items.filter(function (item) {
