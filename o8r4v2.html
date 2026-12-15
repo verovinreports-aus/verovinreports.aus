@@ -14,9 +14,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/vv-private-ops.css?v=20261215-1">
   <link rel="stylesheet" href="assets/css/vv-owner-ops.css?v=20261215-1">
-  <link rel="stylesheet" href="assets/css/vv-content-ops.css?v=20261215-2">
+  <link rel="stylesheet" href="assets/css/vv-content-ops.css?v=20261215-3">
   <script src="assets/js/vv-owner-ops.js?v=20261214-13" defer></script>
-  <script src="assets/js/vv-content-ops.js?v=20261215-2" defer></script>
+  <script src="assets/js/vv-content-ops.js?v=20261215-3" defer></script>
 </head>
 <body data-owner-target="Owner">
   <section class="vvo-auth" id="auth-screen">
@@ -199,6 +199,36 @@
           <div><p class="vvo-kicker">Owner-only content controls</p><h2>Content &amp; Accounts</h2><p>Add account details, custom messages, or content. Assign each item to Anas, Hammad, or both; shared booking and progress updates stay in sync.</p></div>
           <div class="vvci-panel-head-actions"><span class="vvo-live" id="vv-content-count">0 items</span><button type="button" class="vvci-add-button" data-vvci-action="add">＋ Add Content / Message</button></div>
         </header>
+        <section id="vvci-owner-status-summary" class="vvci-owner-summary-grid" aria-label="Current account status totals">
+          <article class="vvci-owner-summary-card is-booked">
+            <div class="vvci-owner-summary-top"><span class="vvci-owner-summary-kicker">Current status</span><span class="vvci-owner-summary-icon" aria-hidden="true">↗</span></div>
+            <h3>Booked accounts</h3>
+            <div class="vvci-owner-summary-total"><strong data-vvci-summary-total="booked">0</strong><span>currently booked</span></div>
+            <div class="vvci-owner-summary-split"><span>Anas <b data-vvci-summary-anas="booked">0</b></span><span>Hammad <b data-vvci-summary-hammad="booked">0</b></span><span>Owner / unknown <b data-vvci-summary-other="booked">0</b></span></div>
+            <ul class="vvci-owner-summary-activity" data-vvci-summary-activity="booked"><li class="vvci-summary-empty">Loading account activity…</li></ul>
+          </article>
+          <article class="vvci-owner-summary-card is-suspended">
+            <div class="vvci-owner-summary-top"><span class="vvci-owner-summary-kicker">Current status</span><span class="vvci-owner-summary-icon" aria-hidden="true">!</span></div>
+            <h3>Suspended accounts</h3>
+            <div class="vvci-owner-summary-total"><strong data-vvci-summary-total="suspended">0</strong><span>currently suspended</span></div>
+            <div class="vvci-owner-summary-split"><span>Anas <b data-vvci-summary-anas="suspended">0</b></span><span>Hammad <b data-vvci-summary-hammad="suspended">0</b></span><span>Owner / unknown <b data-vvci-summary-other="suspended">0</b></span></div>
+            <ul class="vvci-owner-summary-activity" data-vvci-summary-activity="suspended"><li class="vvci-summary-empty">Loading account activity…</li></ul>
+          </article>
+          <article class="vvci-owner-summary-card is-duplicate">
+            <div class="vvci-owner-summary-top"><span class="vvci-owner-summary-kicker">Current status</span><span class="vvci-owner-summary-icon" aria-hidden="true">≋</span></div>
+            <h3>Duplicate accounts</h3>
+            <div class="vvci-owner-summary-total"><strong data-vvci-summary-total="duplicate">0</strong><span>currently duplicate</span></div>
+            <div class="vvci-owner-summary-split"><span>Anas <b data-vvci-summary-anas="duplicate">0</b></span><span>Hammad <b data-vvci-summary-hammad="duplicate">0</b></span><span>Owner / unknown <b data-vvci-summary-other="duplicate">0</b></span></div>
+            <ul class="vvci-owner-summary-activity" data-vvci-summary-activity="duplicate"><li class="vvci-summary-empty">Loading account activity…</li></ul>
+          </article>
+          <article class="vvci-owner-summary-card is-other">
+            <div class="vvci-owner-summary-top"><span class="vvci-owner-summary-kicker">Progress notes</span><span class="vvci-owner-summary-icon" aria-hidden="true">✎</span></div>
+            <h3>Other progress updates</h3>
+            <div class="vvci-owner-summary-total"><strong data-vvci-summary-total="other">0</strong><span>available accounts with an employee note</span></div>
+            <div class="vvci-owner-summary-split"><span>Anas <b data-vvci-summary-anas="other">0</b></span><span>Hammad <b data-vvci-summary-hammad="other">0</b></span><span>Owner / unknown <b data-vvci-summary-other="other">0</b></span></div>
+            <ul class="vvci-owner-summary-activity" data-vvci-summary-activity="other"><li class="vvci-summary-empty">Loading account activity…</li></ul>
+          </article>
+        </section>
         <div class="vvci-toolbar">
           <input id="vv-content-search" type="search" placeholder="Search titles, notes, or content…" aria-label="Search owner content">
           <select id="vv-content-scope-filter" aria-label="Filter content assignment">
