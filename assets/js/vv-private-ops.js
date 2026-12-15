@@ -28,6 +28,7 @@
   var notificationBusy = false;
   var balanceHistoryBusy = false;
   var notificationTimer = null;
+  var entryRealtimeChannel = null;
 
   var authScreen = document.getElementById("auth-screen");
   var appScreen = document.getElementById("app-screen");
@@ -214,6 +215,33 @@
     if (accessInput) accessInput.value = "";
   }
 
+  function refreshEntriesAfterRealtime(attempt) {
+    attempt = attempt || 0;
+    if (!client || !currentUserId || document.hidden) return;
+    if (busy) {
+      if (attempt < 20) {
+        window.setTimeout(function () { refreshEntriesAfterRealtime(attempt + 1); }, 250);
+      }
+      return;
+    }
+    loadEntries(false, true);
+    loadFinance();
+  }
+
+  function startCustomerEntryRealtime() {
+    if (!client || !currentUserId || entryRealtimeChannel) return;
+    entryRealtimeChannel = client
+      .channel("vv-customer-entries-" + String(targetName || "employee").toLowerCase())
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "vr_customer_entries"
+      }, function () {
+        refreshEntriesAfterRealtime(0);
+      })
+      .subscribe();
+  }
+
   async function showApp(profile) {
     authScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
@@ -226,8 +254,10 @@
     if (!loadedOnce) {
       await Promise.all([loadEntries(false), loadFinance(), refreshReferenceRate(), loadNotifications(false), loadBalanceHistory(false)]);
     }
+    startCustomerEntryRealtime();
     if (!notificationTimer) {
       notificationTimer = window.setInterval(function () {
+        loadEntries(false, true);
         loadNotifications(true);
         loadBalanceHistory(true);
         loadFinance();
@@ -407,13 +437,16 @@
     text(entriesStatus, visible.length + " shown from " + entries.length + " loaded active entries.");
   }
 
-  async function loadEntries(append) {
+  async function loadEntries(append, silent) {
     if (busy) return;
+    silent = !!silent;
     busy = true;
-    var pageButton = append ? loadMoreButton : refreshButton;
+    var pageButton = append ? loadMoreButton : (silent ? null : refreshButton);
     if (pageButton) pageButton.disabled = true;
-    text(entriesStatus, append ? "Loading older entries…" : "Loading customer requests…");
-    if (!append) renderState("Loading customer requests", "Connecting securely to the Vero Vin records workspace.");
+    if (!silent) {
+      text(entriesStatus, append ? "Loading older entries…" : "Loading customer requests…");
+      if (!append) renderState("Loading customer requests", "Connecting securely to the Vero Vin records workspace.");
+    }
     try {
       var start = append ? offset : 0;
       var result = await client.from("vr_customer_entries")
@@ -433,8 +466,10 @@
       if (loadMoreButton) loadMoreButton.classList.toggle("hidden", !hasMore);
       text(document.getElementById("loaded-count"), entries.length + " loaded");
     } catch (error) {
-      text(entriesStatus, "Customer entries could not be loaded. Check the connection and retry.");
-      if (!entries.length) renderState("Connection unavailable", "Your sign-in is still active. Use Refresh to try loading customer records again.");
+      if (!silent || !entries.length) {
+        text(entriesStatus, "Customer entries could not be loaded. Check the connection and retry.");
+        if (!entries.length) renderState("Connection unavailable", "Your sign-in is still active. Use Refresh to try loading customer records again.");
+      }
     } finally {
       busy = false;
       if (refreshButton) refreshButton.disabled = false;
@@ -670,6 +705,10 @@
     if (busy || actionBusy) return;
     busy = true;
     try {
+      if (entryRealtimeChannel && client) {
+        try { await client.removeChannel(entryRealtimeChannel); } catch (_) {}
+        entryRealtimeChannel = null;
+      }
       if (client) await client.auth.signOut();
       entries = [];
       ownSales = [];
