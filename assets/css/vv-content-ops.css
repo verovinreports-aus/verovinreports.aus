@@ -107,3 +107,20 @@
 @keyframes vvci-fade{from{opacity:0}to{opacity:1}}
 @media(max-width:940px){.vvci-list{grid-template-columns:1fr}.vvci-card-status{max-width:none}.vvci-editor-field{grid-template-columns:1fr 1.2fr 105px 31px}}
 @media(max-width:600px){.vvci-root{margin-top:16px}.vvci-list{padding:11px;gap:11px}.vvci-card{padding:13px;border-radius:15px}.vvci-card-head{display:block}.vvci-card-status{align-items:flex-start;margin-top:12px;max-width:100%}.vvci-booking-note,.vvci-expires{text-align:left}.vvci-toolbar{padding:12px}.vvci-toolbar input,.vvci-toolbar select{width:100%;flex:1 1 100%}.vvci-card h3{font-size:15px}.vvci-account-field{padding:9px}.vvci-modal{padding:21px 15px;border-radius:17px}.vvci-modal h2{font-size:21px}.vvci-form-grid{grid-template-columns:1fr;gap:0}.vvci-fields-head{align-items:flex-start;flex-direction:column}.vvci-editor-field{grid-template-columns:1fr 31px;gap:7px;padding:9px}.vvci-field-label-wrap,.vvci-field-value-wrap{grid-column:1}.vvci-field-kind-wrap{grid-column:1}.vvci-remove-field{grid-column:2;grid-row:1;align-self:end}.vvci-history-top{display:block}.vvci-history time{display:block;text-align:left;margin-top:4px}.vvci-card-actions{gap:6px}.vvci-action{flex:1 1 auto}}
+
+
+/* Vero Vin panel polish and copy controls — 2026-12-15 */
+.vvci-account-field{align-items:center;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.vvci-account-field:hover{border-color:#d4e2f3;box-shadow:0 5px 16px rgba(24,60,105,.055);transform:translateY(-1px)}
+.vvci-account-field-copy{overflow-wrap:anywhere}
+.vvci-copy-button{display:inline-flex;align-items:center;justify-content:center;min-width:106px;min-height:36px;padding:8px 10px;white-space:nowrap;box-shadow:0 2px 6px rgba(35,91,159,.04);transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.vvci-copy-button:hover:not(:disabled){border-color:#b8cfee;background:linear-gradient(135deg,#edf5ff,#e4efff);box-shadow:0 5px 12px rgba(35,91,159,.10);transform:translateY(-1px)}
+.vvci-copy-button:active:not(:disabled){transform:scale(.98)}
+.vvci-copy-button.is-copied{border-color:#b9e4cb;background:linear-gradient(135deg,#eefaf2,#e2f6e9);color:#177247}
+.vvci-copy-button:focus-visible,.vvci-action:focus-visible,.vvci-add-button:focus-visible{outline:3px solid #c0d8ff;outline-offset:2px}
+.vvci-card:nth-child(3n+2){animation-delay:.05s}
+.vvci-card:nth-child(3n){animation-delay:.1s}
+.vvci-toolbar input,.vvci-toolbar select{transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.vvci-toolbar input:focus,.vvci-toolbar select:focus{background:#fcfdff}
+@media(max-width:420px){.vvci-account-field{align-items:flex-start;gap:8px}.vvci-copy-button{min-width:102px;min-height:35px;padding:8px 9px;font-size:9px}.vvci-account-field-copy{flex:1 1 150px}}
+@media(prefers-reduced-motion:reduce){.vvci-account-field,.vvci-copy-button,.vvci-toolbar input,.vvci-toolbar select{transition:none!important}.vvci-account-field:hover,.vvci-copy-button:hover:not(:disabled){transform:none!important}.vvci-card:nth-child(3n+2),.vvci-card:nth-child(3n){animation-delay:0s}}
