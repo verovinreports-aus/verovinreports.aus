@@ -294,12 +294,17 @@
   function renderField(field, index, item) {
     var label = field && field.label ? field.label : "Field";
     var value = field && field.value != null ? String(field.value) : "";
+    var normalizedLabel = String(label).toLowerCase().replace(/[_-]+/g, " ");
+    var passwordField = !!(field && field.kind === "password") || /password|passcode|passwd|\bpwd\b/.test(normalizedLabel);
+    var numberField = /phone|mobile|number|contact|whatsapp|telephone|tel no|cell/.test(normalizedLabel);
+    var usernameField = /username|user name|user id|account id|login|email|gmail|identifier/.test(normalizedLabel);
+    var copyLabel = passwordField ? "Copy password" : numberField ? "Copy number" : usernameField ? "Copy username" : "Copy detail";
+    var copyKind = passwordField ? "password" : numberField ? "number" : usernameField ? "username" : "detail";
     return '<div class="vvci-account-field">' +
-      '<div class="vvci-account-field-copy"><span class="vvci-field-kind">' + (field.kind === "password" ? "PASSWORD" : "ACCOUNT DETAIL") + '</span><strong>' + esc(label) + '</strong><div class="vvci-field-value' + (field.kind === "password" ? " is-password" : "") + '">' + (value ? esc(value) : '<span class="vvci-empty-value">Not filled yet</span>') + '</div></div>' +
-      '<button type="button" class="vvci-copy-button" data-vvci-action="copy" data-vvci-item="' + esc(item.id) + '" data-vvci-field="' + index + '"' + (!value ? " disabled" : "") + '>Copy</button>' +
+      '<div class="vvci-account-field-copy"><span class="vvci-field-kind">' + (passwordField ? "PASSWORD" : "ACCOUNT DETAIL") + '</span><strong>' + esc(label) + '</strong><div class="vvci-field-value' + (passwordField ? " is-password" : "") + '">' + (value ? esc(value) : '<span class="vvci-empty-value">Not filled yet</span>') + '</div></div>' +
+      '<button type="button" class="vvci-copy-button" data-vvci-action="copy" data-vvci-item="' + esc(item.id) + '" data-vvci-field="' + index + '" data-vvci-copy-kind="' + copyKind + '" aria-label="' + esc(copyLabel) + '"' + (!value ? " disabled" : "") + '>' + esc(copyLabel) + '</button>' +
       '</div>';
   }
-
   function renderHistory(item) {
     var history = Array.isArray(item.history) ? item.history : [];
     if (!history.length) return "";
@@ -489,32 +494,63 @@
 
   async function copyField(item, index, button) {
     var field = item && Array.isArray(item.fields) ? item.fields[index] : null;
-    if (!field || !field.value) return;
-    var value = String(field.value);
+    var fieldRow = button && button.closest(".vvci-account-field");
+    var valueNode = fieldRow ? q(".vvci-field-value", fieldRow) : null;
+    var value = valueNode ? String(valueNode.textContent || "") : (field && field.value != null ? String(field.value) : "");
+    if (!value || value === "Not filled yet") return;
+    var copyKind = button && button.getAttribute("data-vvci-copy-kind") || (field && field.kind === "password" ? "password" : "detail");
+    var previousText = button ? button.textContent : "";
+    var copied = false;
+    if (button) button.disabled = true;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(value);
-      } else {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch (_) {
+          copied = false;
+        }
+      }
+      if (!copied) {
         var temp = document.createElement("textarea");
         temp.value = value;
+        temp.setAttribute("readonly", "");
+        temp.setAttribute("aria-hidden", "true");
         temp.style.position = "fixed";
+        temp.style.top = "-1000px";
+        temp.style.left = "-1000px";
         temp.style.opacity = "0";
         document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        temp.remove();
+        try {
+          temp.focus();
+          temp.select();
+          if (typeof temp.setSelectionRange === "function") temp.setSelectionRange(0, temp.value.length);
+          copied = document.execCommand("copy") === true;
+        } finally {
+          temp.remove();
+        }
       }
+      if (!copied) throw new Error("Clipboard copy was not accepted.");
       if (button) {
-        var old = button.textContent;
-        button.textContent = "Copied";
-        window.setTimeout(function () { button.textContent = old; }, 1100);
+        button.textContent = "Copied!";
+        button.classList.add("is-copied");
+        window.setTimeout(function () {
+          if (button && document.documentElement.contains(button)) {
+            button.textContent = previousText;
+            button.classList.remove("is-copied");
+            button.disabled = false;
+          }
+        }, 1200);
       }
-      toast(field.kind === "password" ? "Password copied to clipboard." : "Field copied to clipboard.", false);
+      var successMessage = copyKind === "password" ? "Password copied to clipboard." :
+        copyKind === "username" ? "Username copied to clipboard." :
+        copyKind === "number" ? "Phone / number copied to clipboard." : "Account detail copied to clipboard.";
+      toast(successMessage, false);
     } catch (_) {
-      toast("Copy did not work on this browser. Select and copy the value manually.", true);
+      if (button) button.disabled = false;
+      toast("Copy could not be completed on this browser. Please select the value and copy it manually.", true);
     }
   }
-
   function handleRootClick(event) {
     var button = event.target.closest("[data-vvci-action]");
     if (!button || !root.contains(button)) return;
