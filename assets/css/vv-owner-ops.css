@@ -165,3 +165,26 @@
 .vv-owner-money-card:focus-within{border-color:#c7d9ee;box-shadow:0 12px 30px rgba(17,42,76,.08)}
 .vv-owner-adjust-buttons button:focus-visible,.vv-owner-reset-button:focus-visible{outline:3px solid #bbd5ff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.vv-owner-panel{transition:none!important}}
+
+
+/* Owner workspace finish — 2026-12-16 */
+.vv-owner-app .vvo-sidebar{box-shadow:16px 0 38px rgba(6,20,40,.12)}
+.vv-owner-app .vvo-nav-link.active{border-color:#eac16c20;box-shadow:inset 3px 0 #e4b75d,0 8px 18px rgba(0,0,0,.06)}
+.vv-owner-stats .vvo-stat:first-child:before{background:linear-gradient(90deg,#2e76e8,#95bcff)}
+.vv-owner-balance-grid{gap:16px}
+.vv-owner-money-card{border-color:#dfe7f1;border-radius:19px;box-shadow:0 9px 27px rgba(17,42,76,.05)}
+.vv-owner-money-card:after{content:"";position:absolute;right:-55px;top:-65px;width:145px;height:145px;border-radius:50%;background:radial-gradient(circle,rgba(95,145,218,.07),transparent 70%);pointer-events:none}
+.vv-owner-company-card{background:linear-gradient(145deg,#fff,#f3fbf7)}
+.vv-owner-fee-card{background:linear-gradient(145deg,#fff,#fffbf1)}
+.vv-owner-employee-view-company-card{background:linear-gradient(145deg,#fff,#effaf5)}
+.vv-owner-table-wrap{border-radius:0 0 18px 18px}
+.vv-owner-table th{background:linear-gradient(180deg,#f7faff,#eef3fa);color:#60748c;border-bottom-color:#dfe7f1}
+.vv-owner-table tbody tr:hover td{background:#f2f7ff}
+.vv-owner-table td{transition:background .16s ease}
+.vv-owner-empty{background:radial-gradient(circle at 50% 0,rgba(51,117,222,.055),transparent 70%)}
+.vv-owner-adjust-buttons button:active,.vv-owner-reset-button:active{transform:translateY(0) scale(.99)}
+@media(max-width:760px){
+  .vv-owner-money-card{border-radius:16px}
+  .vv-owner-table-wrap{border-radius:0 0 15px 15px}
+}
+@media(prefers-reduced-motion:reduce){.vv-owner-table td{transition:none!important}}
