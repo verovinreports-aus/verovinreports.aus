@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://verovinreports.dpdns.org/sitemap.xml
+Sitemap: https://verovinreports-aus.github.io/verovinreports.aus/sitemap.xml
