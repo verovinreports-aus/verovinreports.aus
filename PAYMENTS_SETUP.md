@@ -5,15 +5,16 @@ This repository is a static GitHub Pages website. The current requested payment 
 ## Current payment configuration
 
 - The site displays a report price of **A$79.00 AUD**.
-- `assets/js/payment-config.js` points to `https://whop.com/verovinreports/car-history-reports`.
+- `assets/js/payment-config.js` keeps the legacy Whop link for older pages and configures the new embedded Whop Elements checkout on `payment.html` with plan ID `plan_7KaeNPLB9pOEy` (provided for this change).
+- **Before live sales, verify this plan in the Australia Whop dashboard**: it must be the Australian vehicle report product, priced and billed in AUD at the intended amount. The plan ID was also used in the separate Global-site context, and GitHub access cannot confirm its Whop owner, price or currency. The embedded plan itself controls what is charged.
 - `stripePaymentLink` is empty, and the checkout code now keeps Stripe disabled even if a URL is later pasted into that setting. Do not activate Stripe unless the owner explicitly asks to change providers.
 - Verify in Whop that the exact URL is an active purchase/checkout link for the correct product/plan, at the correct currency and price, with the expected receipt, refund and payout settings. The link has not been live-tested from this environment.
-- Customers complete payment on Whop. Any card, wallet or other methods offered depend on the actual Whop checkout configuration; Vero Vin's static page must not imply a method is active unless it appears and works there.
+- Customers complete payment through Whop Elements embedded on `payment.html`. Card, Apple Pay and Google Pay availability depends on the Whop plan/account, supported device/browser and domain registration. Register the production site domain for Apple Pay/Google Pay in Whop as required, and test on real supported devices. The method badges on the page are informational only; the embedded checkout is the source of actual available methods.
 
 ## Customer form flow
 
 1. The homepage vehicle form validates the required fields, creates an order reference, sends the request through Web3Forms and attempts to save a row to `public.vr_customer_entries` in Supabase.
-2. If both services accept the request, the customer reaches `request-received.html`, sees the reference, and is redirected to the configured Whop URL.
+2. If both services accept the request, the homepage routes the customer to `payment.html`. It shows a 10-second request-preparation progress animation, then mounts the embedded Whop Elements checkout and attaches the order reference as payment metadata. This progress is not a real vehicle-data search or report-generation process.
 3. The contact form sends a Web3Forms notification, attempts to save a `contact` row in Supabase and displays a link to Whop.
 4. The checkout billing form sends a Web3Forms notification, attempts to save a `checkout` row in Supabase, then opens Whop. It does not collect card details on the Vero Vin page.
 5. If the Supabase save or Web3Forms submission fails, the customer-facing form displays an error rather than claiming the combined request was accepted.
