@@ -272,8 +272,8 @@
           recordCustomerEntry(payload, "vehicle_request"),
           sendWeb3Forms(payload)
         ]);
-        setFormStatus(status, "success", "Request received. Opening Whop so you can complete your A$79.00 payment…");
-        setButtonBusy(button, true, "Opening secure payment…");
+        setFormStatus(status, "success", "Request received. Preparing your secure payment page…");
+        setButtonBusy(button, true, "Preparing request…");
         window.setTimeout(function () {
           var nextUrl = startForm.getAttribute("data-next-url") || "request-received.html";
           var separator = nextUrl.indexOf("?") === -1 ? "?" : "&";
