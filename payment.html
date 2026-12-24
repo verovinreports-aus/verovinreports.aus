@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#102b45">
+  <meta name="description" content="Continue your Vero Vin Australia vehicle history report request through a secure embedded checkout.">
+  <title>Secure Payment | Vero Vin Australia</title>
+  <link rel="canonical" href="https://verovinreports-aus.github.io/verovinreports.aus/payment.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/payment-config.js" defer></script>
+  <script src="assets/js/main.js?v=20261224-1" defer></script>
+  <script src="assets/js/payment-page.js?v=20261224-1" defer></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vero Vin Australia">
+  <meta property="og:locale" content="en_AU">
+  <meta property="og:title" content="Secure Payment | Vero Vin Australia">
+  <meta property="og:description" content="Continue your Vero Vin vehicle history report request through a secure embedded checkout.">
+  <meta property="og:url" content="https://verovinreports-aus.github.io/verovinreports.aus/payment.html">
+  <meta property="og:image" content="https://verovinreports-aus.github.io/verovinreports.aus/realhumansmostimportantimage3.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Secure Payment | Vero Vin Australia">
+  <meta name="twitter:description" content="Continue your Vero Vin vehicle history report request through a secure embedded checkout.">
+  <meta name="twitter:image" content="https://verovinreports-aus.github.io/verovinreports.aus/realhumansmostimportantimage3.jpg">
+  <style>
+    body.page-secure-payment{background:#f3f6fa;color:#142b42}
+    .payment-page-main{padding:36px 0 76px}
+    .payment-page-main .container{max-width:1120px}
+    .payment-breadcrumbs{font-size:13px;color:#6c7e90;margin:0 0 24px}
+    .payment-breadcrumbs a{color:#315a7c;text-decoration:none}
+    .payment-intro{max-width:720px;margin:0 auto 30px;text-align:center}
+    .payment-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#356d70;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin:0 0 12px}
+    .payment-intro h1{font:800 clamp(30px,4.2vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-.04em;margin:0 0 13px;color:#102b45}
+    .payment-intro>p:last-child{color:#607287;line-height:1.7;margin:0 auto;max-width:630px}
+    .payment-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(275px,.75fr);gap:22px;align-items:start}
+    .payment-card{background:#fff;border:1px solid #e1e8ef;border-radius:22px;box-shadow:0 18px 48px rgba(22,45,70,.08);overflow:hidden}
+    .payment-card-inner{padding:clamp(22px,3.2vw,34px)}
+    .payment-progress-head{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+    .payment-icon-round{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;color:#fff;background:linear-gradient(145deg,#173d5e,#2f7177);box-shadow:0 8px 18px rgba(36,91,111,.2)}
+    .payment-icon-round svg{width:24px;height:24px}
+    .payment-progress-head h2{font:800 19px/1.3 Manrope,sans-serif;margin:0 0 4px;color:#142f49}
+    .payment-progress-head p{font-size:13px;line-height:1.5;color:#718195;margin:0}
+    .payment-status-pill{margin-left:auto;align-self:flex-start;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4d6c7f;background:#eff5f7;border:1px solid #e2ecef;padding:7px 9px;border-radius:999px}
+    .progress-summary{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .progress-summary strong{font:750 16px/1.4 Manrope,sans-serif;color:#172f49}
+    .progress-number{font:800 20px/1 Manrope,sans-serif;color:#227078;font-variant-numeric:tabular-nums}
+    .payment-progress-track{width:100%;height:11px;background:#eaf0f4;border-radius:30px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,40,63,.06)}
+    .payment-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2d8a87,#7cc5a7);border-radius:inherit;transition:width .12s linear;position:relative}
+    .payment-progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 15%,rgba(255,255,255,.42) 48%,transparent 78%);animation:paymentShimmer 1.5s linear infinite}
+    @keyframes paymentShimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    .progress-message{min-height:25px;color:#607287;font-size:13px;line-height:1.6;margin:14px 0 24px}
+    .progress-steps{list-style:none;margin:0;padding:0;border-top:1px solid #edf1f5}
+    .progress-steps li{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #edf1f5;color:#92a0ad;font-size:13px;line-height:1.4;transition:color .2s ease}
+    .progress-step-dot{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #dce5eb;background:#f7f9fb;color:#8a9aa9;font-size:11px;font-weight:800}
+    .progress-steps li.is-active{color:#213e57;font-weight:700}
+    .progress-steps li.is-active .progress-step-dot{border-color:#2a7c7e;background:#e8f5f3;color:#216b6d}
+    .progress-steps li.is-done{color:#526f7b}
+    .progress-steps li.is-done .progress-step-dot{border-color:#d5ebe3;background:#e6f6ee;color:#267a61}
+    .payment-summary-card{position:sticky;top:20px}
+    .payment-summary-top{padding:24px 24px 18px;border-bottom:1px solid #edf1f5}
+    .payment-summary-top h2{font:800 18px Manrope,sans-serif;margin:0 0 5px;color:#142f49}
+    .payment-summary-top p{font-size:12px;color:#718195;margin:0}
+    .payment-summary-body{padding:22px 24px}
+    .payment-product-row{display:flex;align-items:flex-start;gap:13px}
+    .payment-product-icon{width:47px;height:47px;display:grid;place-items:center;flex:none;border-radius:14px;background:#edf4f8;color:#234d6a}
+    .payment-product-icon svg{width:25px;height:25px}
+    .payment-product-copy strong{display:block;font:750 14px/1.45 Manrope,sans-serif;color:#1b3550}
+    .payment-product-copy span{display:block;color:#788798;font-size:12px;line-height:1.5;margin-top:4px}
+    .payment-summary-divider{height:1px;background:#edf1f5;margin:20px 0}
+    .payment-ref-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#7a8a9a;margin-bottom:7px}
+    .payment-ref-value{font:700 13px/1.5 "DM Sans",sans-serif;overflow-wrap:anywhere;color:#234d6a}
+    .payment-summary-foot{padding:13px 14px;background:#f6f9fb;border:1px solid #e9eff3;border-radius:13px;color:#6f8091;font-size:11px;line-height:1.65}
+    .payment-summary-foot svg{width:14px;height:14px;vertical-align:-3px;margin-right:4px;color:#447f7b}
+    .payment-checkout-panel{margin-top:22px;animation:paymentReveal .45s ease both}
+    @keyframes paymentReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .payment-checkout-panel[hidden],.payment-error-panel[hidden],.checkout-fallback[hidden]{display:none!important}
+    .payment-ready-banner{display:flex;align-items:flex-start;gap:14px;padding:21px 24px;background:linear-gradient(110deg,#f0faf5,#f5fbfa);border-bottom:1px solid #deeee7}
+    .payment-ready-check{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;background:#24785e;color:#fff}
+    .payment-ready-check svg{width:20px;height:20px}
+    .payment-ready-banner h2{font:800 19px/1.3 Manrope,sans-serif;margin:0 0 5px;color:#174c3c}
+    .payment-ready-banner p{margin:0;color:#527468;font-size:13px;line-height:1.6}
+    .payment-checkout-body{padding:24px}
+    .payment-methods-intro{font-size:12px;color:#667a8d;line-height:1.65;margin:0 0 12px}
+    .payment-method-pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+    .payment-method-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #e0e7ee;background:#fff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:750;color:#28455f}
+    .payment-method-pill .pay-mark{font-size:10px;font-weight:900;letter-spacing:-.03em;color:#172d42}
+    .payment-method-pill.google .pay-mark{color:#4285f4}
+    .payment-method-pill.card .pay-mark{color:#305c83}
+    .payment-method-note{font-size:11px;line-height:1.6;color:#7a8998;margin:0 0 22px}
+    .whop-checkout-shell{min-height:190px;background:#fff}
+    #whop-checkout{width:100%;min-height:190px}
+    .checkout-fallback{margin-top:18px;padding:16px;background:#fff8ea;border:1px solid #f0dfb8;border-radius:13px;color:#775a20;font-size:13px;line-height:1.65}
+    .checkout-fallback .button-primary{margin-top:10px;display:inline-flex}
+    .payment-error-panel{max-width:660px;margin:26px auto 0;padding:24px;background:#fff;border:1px solid #f0d1c7;border-radius:18px;box-shadow:0 12px 32px rgba(22,45,70,.06)}
+    .payment-error-panel h2{font:800 18px Manrope,sans-serif;color:#8f3e2d;margin:0 0 7px}
+    .payment-error-panel p{margin:0;color:#6e7884;font-size:14px;line-height:1.7}
+    .payment-back-link{display:inline-block;margin-top:17px;color:#315c7b;font-weight:700;text-decoration:none}
+    .payment-disclaimer{margin:18px 0 0;color:#82909e;font-size:11px;line-height:1.6;text-align:center}
+    @media(max-width:820px){.payment-layout{grid-template-columns:1fr}.payment-summary-card{position:static;grid-row:1}.payment-summary-top{padding-bottom:15px}.payment-summary-body{padding-top:18px}}
+    @media(max-width:540px){.payment-page-main{padding:25px 0 52px}.payment-intro{margin-bottom:22px}.payment-intro h1{font-size:30px}.payment-card-inner{padding:22px 19px}.payment-progress-head{align-items:flex-start;gap:11px}.payment-status-pill{display:none}.payment-ready-banner{padding:18px}.payment-checkout-body{padding:19px}.payment-method-pills{gap:6px}.payment-method-pill{padding:8px 9px;font-size:11px}.payment-summary-body{padding:19px}.payment-summary-top{padding:20px 19px 15px}}
+    @media(prefers-reduced-motion:reduce){.payment-progress-fill:after{animation:none}.payment-checkout-panel{animation:none}.payment-progress-fill{transition:none}}
+  </style>
+</head>
+<body class="page-secure-payment">
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="index.html" aria-label="Vero Vin Australia home"><img class="brand-image" src="verovinlogo-certified.svg" alt="Vero Vin — PPSR Certified History Check" loading="eager"></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+      <nav class="nav-links" id="primary-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="reports.html">Vehicle reports</a><a href="how-it-works.html">How it works</a><a href="contact.html">Contact</a></nav>
+      <span class="checkout-secure-label"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.6-3.2 7.7-8 9.5-4.8-1.8-8-4.9-8-9.5V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 11V9a3 3 0 0 1 6 0v2m-7 0h8v5H8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> Secure payment</span>
+    </div>
+  </header>
+  <main id="main-content" class="payment-page-main">
+    <div class="container">
+      <p class="payment-breadcrumbs"><a href="index.html">Home</a> <span aria-hidden="true">/</span> Secure payment</p>
+      <section class="payment-intro">
+        <p class="payment-eyebrow"><span aria-hidden="true">✦</span> VERO VIN AUSTRALIA</p>
+        <h1>Your request is almost ready.</h1>
+        <p>We’re preparing the next step for your vehicle history report request. Your secure payment options will appear here shortly.</p>
+      </section>
+
+      <div class="payment-layout" id="payment-layout">
+        <section class="payment-card" id="request-progress-card" aria-labelledby="progress-title">
+          <div class="payment-card-inner">
+            <div class="payment-progress-head">
+              <div class="payment-icon-round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.8h7l4 4V20H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+              <div><h2 id="progress-title">Preparing your request…</h2><p>Keep this page open while the secure checkout is prepared.</p></div>
+              <span class="payment-status-pill" id="progress-status">In progress</span>
+            </div>
+            <div class="progress-summary"><strong id="progress-label">Checking submitted details</strong><span class="progress-number" id="progress-percent">0%</span></div>
+            <div class="payment-progress-track" id="progress-track" role="progressbar" aria-label="Request preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="payment-progress-fill" id="progress-fill"></div></div>
+            <p class="progress-message" id="progress-message" aria-live="polite">Your submission has been received. We’re preparing the payment step.</p>
+            <ol class="progress-steps" id="progress-steps">
+              <li data-progress-step="0"><span class="progress-step-dot">1</span><span>Request details received</span></li>
+              <li data-progress-step="1"><span class="progress-step-dot">2</span><span>Order reference attached</span></li>
+              <li data-progress-step="2"><span class="progress-step-dot">3</span><span>Secure checkout prepared</span></li>
+            </ol>
+          </div>
+        </section>
+
+        <aside class="payment-card payment-summary-card" aria-labelledby="summary-title">
+          <div class="payment-summary-top"><h2 id="summary-title">Your order</h2><p>Vehicle history report request</p></div>
+          <div class="payment-summary-body">
+            <div class="payment-product-row">
+              <div class="payment-product-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 14.5 5.7 9a2 2 0 0 1 1.9-1.4h8.8A2 2 0 0 1 18.3 9l1.7 5.5v4H4v-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 14.5h12M7.2 17.4h.01M16.8 17.4h.01M7 7.6 8.4 5h7.2L17 7.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="payment-product-copy"><strong>Vehicle History Report</strong><span id="payment-vehicle-description">Your submitted vehicle details</span></div>
+            </div>
+            <div class="payment-summary-divider"></div>
+            <div class="payment-ref-label">Order reference</div>
+            <div class="payment-ref-value" id="payment-order-reference">Preparing…</div>
+            <div class="payment-summary-divider"></div>
+            <div class="payment-summary-foot"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.6-3.2 7.7-8 9.5-4.8-1.8-8-4.9-8-9.5V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.3 2.3 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Your payment is handled by Whop. Review the final amount and currency in its checkout before paying.</div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="payment-card payment-checkout-panel" id="payment-checkout-panel" aria-labelledby="payment-ready-title" hidden>
+        <div class="payment-ready-banner">
+          <div class="payment-ready-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.2L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><h2 id="payment-ready-title">Your request is ready for payment.</h2><p>Request preparation is complete. Choose an available method below to continue securely.</p></div>
+        </div>
+        <div class="payment-checkout-body">
+          <p class="payment-methods-intro">The embedded checkout can display card payments and supported digital wallets based on your device, the checkout settings and Whop’s availability for your purchase.</p>
+          <div class="payment-method-pills" aria-label="Payment methods intended for this checkout">
+            <span class="payment-method-pill"><span class="pay-mark"></span> Apple Pay</span>
+            <span class="payment-method-pill google"><span class="pay-mark">G</span> Google Pay</span>
+            <span class="payment-method-pill card"><span class="pay-mark">▰</span> Debit &amp; credit cards</span>
+          </div>
+          <p class="payment-method-note">Wallet buttons appear only when enabled on the Whop account and supported by the buyer’s browser, device and registered domain. The checkout itself displays the actual accepted methods and final price.</p>
+          <div class="whop-checkout-shell"><div id="whop-checkout" aria-label="Whop secure payment form"></div></div>
+          <div class="checkout-fallback" id="checkout-fallback" role="status" hidden>
+            <strong>Secure checkout didn’t load inside this page.</strong>
+            <p id="checkout-fallback-message">You can open the Whop checkout directly to finish your payment.</p>
+            <a class="button-primary" id="checkout-fallback-link" href="https://whop.com/checkout/plan_7KaeNPLB9pOEy" target="_blank" rel="noopener noreferrer">Open secure checkout</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="payment-error-panel" id="payment-error-panel" aria-labelledby="payment-error-title" hidden>
+        <h2 id="payment-error-title">We couldn’t find an active request.</h2>
+        <p>Please return to the Vero Vin homepage and submit your vehicle details first. This ensures the payment is linked to your request.</p>
+        <a class="payment-back-link" href="index.html">← Return to the vehicle request form</a>
+      </section>
+      <p class="payment-disclaimer">Submitting a request does not itself confirm payment or mean a vehicle report has already been generated. We’ll only treat an order as paid after payment is verified.</p>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© <span data-year>2026</span> Vero Vin. All rights reserved.</span><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms and Conditions</a></div></div></footer>
+</body>
+</html>
